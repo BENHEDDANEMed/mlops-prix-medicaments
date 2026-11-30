@@ -1,0 +1,23 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Modeles entraines (regeneres par le pipeline)
+/models/*
+!/models/.gitkeep
+
+# MLflow (local a chaque poste)
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Secrets et fichiers systeme
+.env
+.DS_Store
+Thumbs.db
