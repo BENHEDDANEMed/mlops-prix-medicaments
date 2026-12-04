@@ -1,0 +1,13 @@
+md5: e72c6a1fa6bf0808c33ee73f9ad1f42f
+frozen: true
+deps:
+- checksum: '"1513628809.0352755-530243-726013108"'
+  size: 530243
+  hash: md5
+  path: 
+    https://data.gov.ma/data/fr/dataset/2cdfd9f4-289d-4e9a-8998-50bd03f8e874/resource/094733f5-5434-4163-b837-df0e7b665127/download/ref-des-medicaments-cnops-2014.xlsx
+outs:
+- md5: 68a57c72d5eeb4c5256fba3322393d32
+  size: 530243
+  hash: md5
+  path: ref-des-medicaments.xlsx
