@@ -1,0 +1,66 @@
+# Tous les reglages du projet. Aucun nom de colonne ni seuil n'est ecrit en dur dans src/.
+graine: 42
+
+# Noms des colonnes du fichier brut CNOPS (a confirmer par Zineb a l'ouverture du fichier, T2).
+# A gauche : le nom interne utilise partout dans le code. A droite : le nom dans le XLSX.
+colonnes_brutes:
+  nom: NOM
+  dci: DCI1
+  dosage: DOSAGE1
+  unite: UNITE_DOSAGE1
+  forme: FORME
+  presentation: PRESENTATION
+  statut: PRINCEPS_GENERIQUE
+  taux: TAUX_REMBOURSEMENT
+  ppv: PPV
+  ph: PH
+  base_remb: PRIX_BR
+
+chemins:
+  brut: data/raw/ref_medicaments.xlsx
+  complet: data/prepared/complet.csv
+  train: data/prepared/train.csv
+  test: data/prepared/test.csv
+  modeles: models
+  rapports: reports
+
+donnees:
+  test_size: 0.2
+
+# Contrat des variables (T3). Les colonnes preparees portent les noms internes.
+variables:
+  cible: ppv
+  categorielles: [dci, forme, unite, statut]
+  numeriques: [dosage, nb_unites, taux]
+  interdites: [ph, base_remb]      # fuite de donnees : derivees du PPV
+  affichage: [nom]
+
+modeles:
+  reference:
+    groupes: [dci, forme]          # mediane du PPV par molecule et forme
+  foret:
+    n_estimators: 300
+    max_depth: null
+    min_samples_leaf: 2
+  lineaire:
+    alpha: 1.0                     # Ridge sur le log du prix
+
+automl:
+  budgets: [10, 30, 60, 120]
+  metrique: mae
+  budget_ci: 10
+
+qualite:
+  r2_min: 0.6
+  battre_reference: true
+
+anomalies:
+  min_equivalents: 2
+  seuil_equivalents: 2.0
+  seuil_modele: 2.0
+  plis_cv: 5
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experience: prix-medicaments
+  modele_enregistre: prix-medicaments
