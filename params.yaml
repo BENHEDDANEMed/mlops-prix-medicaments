@@ -1,0 +1,18 @@
+donnees:
+  brut: data/raw/ref-des-medicaments.xlsx
+  inspection: reports/inspection.json
+  lignes_min: 1000
+  # nom utilise dans le code : nom exact dans le fichier CNOPS
+  colonnes:
+    code: CODE
+    nom: NOM
+    dci: DCI1
+    dosage_valeur: DOSAGE1
+    dosage_unite: UNITE_DOSAGE1
+    forme: FORME
+    presentation: PRESENTATION
+    ppv: PPV
+    prix_hopital: PH
+    base_remboursement: PRIX_BR
+    statut: PRINCEPS_GENERIQUE
+    taux_remboursement: TAUX_REMBOURSEMENT
