@@ -16,3 +16,10 @@ donnees:
     base_remboursement: PRIX_BR
     statut: PRINCEPS_GENERIQUE
     taux_remboursement: TAUX_REMBOURSEMENT
+
+preparation:
+  complet: data/prepared/complet.csv
+  train: data/prepared/train.csv
+  test: data/prepared/test.csv
+  taille_test: 0.2
+  graine: 42
