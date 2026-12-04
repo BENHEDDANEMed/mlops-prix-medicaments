@@ -28,3 +28,19 @@ jobs:
 
       - name: Tests (pytest)
         run: pytest -q
+
+  image-docker:
+    needs: qualite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image Docker
+        run: docker build -t prix-api:ci .
+
+      - name: Tester l'image
+        run: |
+          docker run -d -p 8000:8000 --name prix-api prix-api:ci
+          sleep 5
+          curl --fail http://127.0.0.1:8000/health
