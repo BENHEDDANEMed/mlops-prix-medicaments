@@ -31,6 +31,18 @@ pip install -r requirements.txt
 pytest -q
 ```
 
+## Données
+
+Le fichier brut n'est pas dans Git. DVC le télécharge depuis data.gov.ma :
+
+```powershell
+dvc update data/raw/ref-des-medicaments.xlsx.dvc
+python src/inspecter.py
+```
+
+`git status` ne doit montrer aucun changement ensuite : sinon, le fichier a changé
+sur le portail. Le rapport est dans `reports/inspection.json`.
+
 ## Organisation
 
 - Une branche par tâche : `prenom/tache-N` (exemple : `zineb/tache-2`).
