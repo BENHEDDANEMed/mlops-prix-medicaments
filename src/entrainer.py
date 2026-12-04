@@ -30,11 +30,11 @@ def charger_donnees(fictif: bool) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     if fictif:
         from src.fictif import generer
 
-        df = generer(n=600, graine=PARAMS["graine"])
-        train, test = train_test_split(df, test_size=PARAMS["donnees"]["test_size"],
-                                       random_state=PARAMS["graine"])
+        p = PARAMS["preparation"]
+        df = generer(n=600, graine=p["graine"])
+        train, test = train_test_split(df, test_size=p["taille_test"], random_state=p["graine"])
         return train, test, "fictif-600"
-    ch = PARAMS["chemins"]
+    ch = PARAMS["preparation"]
     train_p, test_p = RACINE / ch["train"], RACINE / ch["test"]
     return pd.read_csv(train_p), pd.read_csv(test_p), empreinte(train_p)
 
@@ -46,7 +46,7 @@ def entrainer(fictif: bool = False) -> dict[str, dict]:
 
     mlflow.set_tracking_uri(PARAMS["mlflow"]["tracking_uri"])
     mlflow.set_experiment(PARAMS["mlflow"]["experience"])
-    dossier = RACINE / PARAMS["chemins"]["modeles"]
+    dossier = RACINE / PARAMS["modeles"]["dossier"]
     dossier.mkdir(exist_ok=True)
 
     resultats = {}
@@ -58,7 +58,7 @@ def entrainer(fictif: bool = False) -> dict[str, dict]:
 
             mlflow.set_tags({"modele": nom, "version_donnees": version})
             mlflow.log_params({"modele": nom, "n_train": len(X_tr), "n_test": len(X_te),
-                               "graine": PARAMS["graine"], **_params_modele(nom)})
+                               "graine": PARAMS["preparation"]["graine"], **_params_modele(nom)})
             mlflow.log_metrics(metriques)
             # cloudpickle : la reference est une classe maison (skops la refuse par defaut)
             mlflow.sklearn.log_model(modele, name="modele",
@@ -70,7 +70,7 @@ def entrainer(fictif: bool = False) -> dict[str, dict]:
         print(f"{nom:10s} MAE={metriques['mae']:8.2f} DH  R2={metriques['r2']:.3f}  "
               f"MAPE={metriques['mape']:.1f} %")
 
-    rapports = RACINE / PARAMS["chemins"]["rapports"]
+    rapports = RACINE / PARAMS["modeles"]["rapports"]
     rapports.mkdir(exist_ok=True)
     (rapports / "entrainement.json").write_text(json.dumps(resultats, indent=2), encoding="utf-8")
     return resultats

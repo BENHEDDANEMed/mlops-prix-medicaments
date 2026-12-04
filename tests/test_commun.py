@@ -29,6 +29,7 @@ def test_fictif_respecte_le_contrat(fictif):
     assert list(fictif.columns) == COLONNES_PREPAREES
     assert len(fictif) == 50
     assert (fictif["ppv"] > 0).all()
+    assert not set(INTERDITES) & set(fictif.columns)
 
 
 def test_metriques_cas_parfait():
@@ -51,7 +52,16 @@ def test_aucune_variable_interdite_dans_X(fictif):
 
 def test_fuite_detectee():
     with pytest.raises(ValueError, match="Fuite"):
-        verifier_pas_de_fuite(pd.DataFrame({"dci": ["A"], "ph": [1.0]}))
+        verifier_pas_de_fuite(pd.DataFrame({"dci": ["A"], "prix_hopital": [1.0]}))
+
+
+def test_valeurs_manquantes_acceptees(fictif):
+    """Le referentiel a des dosages, unites et statuts manquants (reports/inspection.json)."""
+    X, y = separer_X_y(fictif)
+    modele = construire_pipeline(Ridge()).fit(X, y)
+    trous = pd.DataFrame([{**ENTREE_API, "dosage_valeur": None, "dosage_unite": None,
+                           "statut": None, "nb_unites": None}])[VARIABLES]
+    assert modele.predict(trous)[0] > 0
 
 
 def test_molecule_inconnue_acceptee(fictif):

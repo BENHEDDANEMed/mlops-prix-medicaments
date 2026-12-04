@@ -1,41 +1,39 @@
-# Tous les reglages du projet. Aucun nom de colonne ni seuil n'est ecrit en dur dans src/.
-graine: 42
+donnees:
+  brut: data/raw/ref-des-medicaments.xlsx
+  inspection: reports/inspection.json
+  lignes_min: 1000
+  # nom utilise dans le code : nom exact dans le fichier CNOPS
+  colonnes:
+    code: CODE
+    nom: NOM
+    dci: DCI1
+    dosage_valeur: DOSAGE1
+    dosage_unite: UNITE_DOSAGE1
+    forme: FORME
+    presentation: PRESENTATION
+    ppv: PPV
+    prix_hopital: PH
+    base_remboursement: PRIX_BR
+    statut: PRINCEPS_GENERIQUE
+    taux_remboursement: TAUX_REMBOURSEMENT
 
-# Noms des colonnes du fichier brut CNOPS (a confirmer par Zineb a l'ouverture du fichier, T2).
-# A gauche : le nom interne utilise partout dans le code. A droite : le nom dans le XLSX.
-colonnes_brutes:
-  nom: NOM
-  dci: DCI1
-  dosage: DOSAGE1
-  unite: UNITE_DOSAGE1
-  forme: FORME
-  presentation: PRESENTATION
-  statut: PRINCEPS_GENERIQUE
-  taux: TAUX_REMBOURSEMENT
-  ppv: PPV
-  ph: PH
-  base_remb: PRIX_BR
-
-chemins:
-  brut: data/raw/ref_medicaments.xlsx
+preparation:
   complet: data/prepared/complet.csv
   train: data/prepared/train.csv
   test: data/prepared/test.csv
-  modeles: models
-  rapports: reports
+  taille_test: 0.2
+  graine: 42
 
-donnees:
-  test_size: 0.2
-
-# Contrat des variables (T3). Les colonnes preparees portent les noms internes.
+# Contrat des variables du modele (T3) : memes noms que src/preparer.py et l'API
 variables:
   cible: ppv
-  categorielles: [dci, forme, unite, statut]
-  numeriques: [dosage, nb_unites, taux]
-  interdites: [ph, base_remb]      # fuite de donnees : derivees du PPV
-  affichage: [nom]
+  categorielles: [dci, forme, dosage_unite, statut]
+  numeriques: [dosage_valeur, nb_unites, taux_remboursement]
+  interdites: [prix_hopital, base_remboursement]   # fuite de donnees : derives du PPV
 
 modeles:
+  dossier: models
+  rapports: reports
   reference:
     groupes: [dci, forme]          # mediane du PPV par molecule et forme
   foret:

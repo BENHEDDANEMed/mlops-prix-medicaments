@@ -40,7 +40,7 @@ class ReferenceMediane(BaseEstimator, RegressorMixin):
 
 def construire_modeles(graine: int | None = None) -> dict:
     """Renvoie les trois modeles, reglages lus dans params.yaml."""
-    graine = PARAMS["graine"] if graine is None else graine
+    graine = PARAMS["preparation"]["graine"] if graine is None else graine
     p = PARAMS["modeles"]
     return {
         "reference": ReferenceMediane(groupes=tuple(p["reference"]["groupes"])),

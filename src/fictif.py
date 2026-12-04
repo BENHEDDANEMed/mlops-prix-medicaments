@@ -43,7 +43,7 @@ def generer(n: int = 50, graine: int = 42) -> pd.DataFrame:
         forme = str(rng.choice(list(FORMES)))
         nb = int(rng.choice(UNITES_BOITE))
         statut = "P" if rng.random() < 0.3 else "G"
-        taux = float(rng.choice([0, 70, 80, 100]))
+        taux = float(rng.choice([0, 70]))
         prix = (
             base
             * (dosage / dosages[0]) ** 0.4
@@ -52,12 +52,12 @@ def generer(n: int = 50, graine: int = 42) -> pd.DataFrame:
             * (1.9 if statut == "P" else 1.0)
             * rng.lognormal(0, 0.12)
         )
-        ppv = round(prix, 2)
         lignes.append({
+            "code": 100000 + i,
             "nom": f"{dci[:8]} {int(dosage)} {forme[:4]} {i:03d}",
-            "dci": dci, "forme": forme, "unite": unite, "statut": statut,
-            "dosage": dosage, "nb_unites": nb, "taux": taux,
-            "ppv": ppv, "ph": round(ppv * 0.67, 2), "base_remb": round(ppv * 0.9, 2),
+            "dci": dci, "dosage_valeur": dosage, "dosage_unite": unite, "forme": forme,
+            "presentation": f"BOITE DE {nb}", "ppv": round(prix, 2), "statut": statut,
+            "taux_remboursement": taux, "dosage": f"{int(dosage)}", "nb_unites": float(nb),
         })
     return pd.DataFrame(lignes)[COLONNES_PREPAREES]
 

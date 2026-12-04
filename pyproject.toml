@@ -1,4 +1,3 @@
 [tool.pytest.ini_options]
-# La racine du projet est ajoutee au chemin Python : "from src..." marche avec "pytest" seul.
 pythonpath = ["."]
 testpaths = ["tests"]

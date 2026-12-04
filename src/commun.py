@@ -40,8 +40,12 @@ NUMERIQUES: list[str] = PARAMS["variables"]["numeriques"]
 INTERDITES: list[str] = PARAMS["variables"]["interdites"]
 VARIABLES: list[str] = CATEGORIELLES + NUMERIQUES
 
-# Colonnes de data/prepared/*.csv, dans cet ordre.
-COLONNES_PREPAREES: list[str] = ["nom", *VARIABLES, CIBLE, *INTERDITES]
+# Colonnes de data/prepared/*.csv produites par src/preparer.py (T4), dans cet ordre.
+# Les prix interdits en sont deja retires par Zineb ; verifier_pas_de_fuite reste un garde-fou.
+COLONNES_PREPAREES: list[str] = [
+    "code", "nom", "dci", "dosage_valeur", "dosage_unite", "forme", "presentation",
+    "ppv", "statut", "taux_remboursement", "dosage", "nb_unites",
+]
 
 
 # --------------------------------------------------------------------------- donnees
@@ -49,6 +53,7 @@ def separer_X_y(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """Renvoie les variables autorisees et la cible. Les colonnes interdites sont ecartees."""
     verifier_colonnes(df)
     X = df[VARIABLES].copy()
+    X[NUMERIQUES] = X[NUMERIQUES].astype(float)
     verifier_pas_de_fuite(X)
     return X, df[CIBLE].astype(float)
 
@@ -67,11 +72,17 @@ def verifier_pas_de_fuite(X: pd.DataFrame) -> None:
 
 
 # --------------------------------------------------------------------------- pretraitement
+def en_texte(X):
+    """Categorielles en texte, valeur manquante -> INCONNU (accepte None, NaN et pd.NA)."""
+    X = pd.DataFrame(X).astype(object)
+    return X.where(X.notna(), "INCONNU").astype(str)
+
+
 def construire_preprocesseur() -> ColumnTransformer:
     """Categorielles -> one-hot (molecule inconnue = vecteur nul, pas d'erreur).
     Numeriques -> mediane si manquant, puis log1p (dosage et nb d'unites sont tres asymetriques)."""
     categ = Pipeline([
-        ("imputer", SimpleImputer(strategy="constant", fill_value="INCONNU")),
+        ("texte", FunctionTransformer(en_texte, feature_names_out="one-to-one")),
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
     num = Pipeline([
@@ -108,22 +119,23 @@ def calculer_metriques(y_vrai, y_pred) -> dict[str, float]:
 
 
 # --------------------------------------------------------------------------- contrat API
+# Memes formats que service/main.py (T17, Mohamed).
 # Corps JSON attendu par POST /predict et POST /explain.
 ENTREE_API = {
     "dci": "PARACETAMOL",
-    "dosage": 500.0,
-    "unite": "MG",
     "forme": "COMPRIME",
-    "nb_unites": 16,
     "statut": "G",
-    "taux": 70.0,
+    "dosage_valeur": 500.0,
+    "dosage_unite": "MG",
+    "nb_unites": 16.0,
+    "taux_remboursement": 70.0,
 }
 # Reponse de POST /predict.
-SORTIE_PREDICT = {"prix_estime_dh": 15.6, "version_modele": "3"}
-# Reponse de POST /explain : prix_moyen_dh + somme(contributions) = prix_estime_dh.
+SORTIE_PREDICT = {"prix_estime_dh": 15.6, "version": "3"}
+# Reponse de POST /explain : prix_moyen_dh + somme des effet_dh = prix_estime_dh.
 SORTIE_EXPLAIN = {
     "prix_estime_dh": 15.6,
     "prix_moyen_dh": 48.2,
-    "contributions_dh": {v: 0.0 for v in VARIABLES},
-    "version_modele": "3",
+    "contributions": [{"variable": v, "valeur": ENTREE_API[v], "effet_dh": 0.0} for v in VARIABLES],
+    "version": "3",
 }
