@@ -1,0 +1,54 @@
+"""API de prediction du prix des medicaments (T17)."""
+from typing import Literal
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from service import modele_factice as modele
+
+app = FastAPI(title="API prix des medicaments", version="0.1")
+
+
+class Medicament(BaseModel):
+    """Caracteristiques d'un medicament envoyees a l'API."""
+
+    dci: str = Field(min_length=1)
+    forme: str = Field(min_length=1)
+    statut: Literal["P", "G"]
+    dosage_valeur: float | None = Field(default=None, ge=0)
+    dosage_unite: str | None = None
+    nb_unites: float | None = Field(default=None, ge=0)
+    taux_remboursement: float | None = Field(default=None, ge=0, le=100)
+
+    model_config = {"json_schema_extra": {"example": {
+        "dci": "PARACETAMOL", "forme": "COMPRIME", "statut": "G",
+        "dosage_valeur": 500, "dosage_unite": "MG",
+        "nb_unites": 16, "taux_remboursement": 70,
+    }}}
+
+
+def normaliser(medicament: Medicament) -> dict:
+    """Textes en majuscules et sans espaces autour, comme dans les donnees."""
+    donnees = medicament.model_dump()
+    for cle in ("dci", "forme", "dosage_unite"):
+        if donnees[cle] is not None:
+            donnees[cle] = donnees[cle].strip().upper()
+    return donnees
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"statut": "ok", "modele": "prix-medicaments", "version": modele.VERSION}
+
+
+@app.post("/predict")
+def predict(medicament: Medicament) -> dict:
+    prix = modele.predire(normaliser(medicament))
+    return {"prix_estime_dh": round(prix, 2), "version": modele.VERSION}
+
+
+@app.post("/explain")
+def explain(medicament: Medicament) -> dict:
+    resultat = modele.expliquer(normaliser(medicament))
+    resultat["version"] = modele.VERSION
+    return resultat
