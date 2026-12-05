@@ -121,15 +121,7 @@ def calculer_metriques(y_vrai, y_pred) -> dict[str, float]:
 # --------------------------------------------------------------------------- contrat API
 # Memes formats que service/main.py (T17, Mohamed).
 # Corps JSON attendu par POST /predict et POST /explain.
-ENTREE_API = {
-    "dci": "PARACETAMOL",
-    "forme": "COMPRIME",
-    "statut": "G",
-    "dosage_valeur": 500.0,
-    "dosage_unite": "MG",
-    "nb_unites": 16.0,
-    "taux_remboursement": 70.0,
-}
+ENTREE_API = dict(PARAMS["fil_rouge"])  # medicament fil rouge (params.yaml)
 # Reponse de POST /predict.
 SORTIE_PREDICT = {"prix_estime_dh": 15.6, "version": "3"}
 # Reponse de POST /explain : prix_moyen_dh + somme des effet_dh = prix_estime_dh.

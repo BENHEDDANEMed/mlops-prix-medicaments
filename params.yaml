@@ -58,6 +58,22 @@ anomalies:
   seuil_modele: 2.0
   plis_cv: 5
 
+# Medicament fil rouge : meme prix attendu sur le poste, dans Docker et dans Kubernetes (ENF-02)
+fil_rouge:
+  dci: PARACETAMOL
+  forme: COMPRIME
+  statut: G
+  dosage_valeur: 500.0
+  dosage_unite: MG
+  nb_unites: 16.0
+  taux_remboursement: 70.0
+
+explication:
+  fond: 50          # medicaments de reference pour SHAP (le prix moyen est calcule sur eux)
+  n_global: 100     # medicaments expliques pour l'importance SHAP globale
+  n_anomalies: 5    # premiers prix anormaux expliques
+  graines_lime: [0, 1, 2, 3, 4]
+
 mlflow:
   tracking_uri: sqlite:///mlflow.db
   experience: prix-medicaments
