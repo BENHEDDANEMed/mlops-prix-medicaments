@@ -1,0 +1,113 @@
+{
+  "graines": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "variables": {
+    "dci": {
+      "poids_lime_dh": [
+        -85.15,
+        -84.35,
+        -38.03,
+        -86.58,
+        -85.11
+      ],
+      "moyenne_dh": -75.84,
+      "ecart_type_dh": 18.92,
+      "effet_shap_dh": -104.77,
+      "stable": true
+    },
+    "forme": {
+      "poids_lime_dh": [
+        -12.44,
+        -22.95,
+        -27.42,
+        -20.41,
+        -11.7
+      ],
+      "moyenne_dh": -18.98,
+      "ecart_type_dh": 6.08,
+      "effet_shap_dh": -66.53,
+      "stable": true
+    },
+    "dosage_unite": {
+      "poids_lime_dh": [
+        -22.39,
+        1.18,
+        -12.1,
+        -26.01,
+        -14.28
+      ],
+      "moyenne_dh": -14.72,
+      "ecart_type_dh": 9.45,
+      "effet_shap_dh": -31.99,
+      "stable": false
+    },
+    "statut": {
+      "poids_lime_dh": [
+        -47.44,
+        -66.34,
+        -58.69,
+        -57.52,
+        -48.58
+      ],
+      "moyenne_dh": -55.71,
+      "ecart_type_dh": 6.99,
+      "effet_shap_dh": -72.24,
+      "stable": true
+    },
+    "dosage_valeur": {
+      "poids_lime_dh": [
+        32.36,
+        44.38,
+        35.3,
+        24.45,
+        20.52
+      ],
+      "moyenne_dh": 31.4,
+      "ecart_type_dh": 8.38,
+      "effet_shap_dh": -3.02,
+      "stable": false
+    },
+    "nb_unites": {
+      "poids_lime_dh": [
+        -28.86,
+        -46.78,
+        -41.7,
+        -33.01,
+        -35.46
+      ],
+      "moyenne_dh": -37.16,
+      "ecart_type_dh": 6.36,
+      "effet_shap_dh": -68.6,
+      "stable": true
+    },
+    "taux_remboursement": {
+      "poids_lime_dh": [
+        26.73,
+        46.55,
+        41.93,
+        25.61,
+        37.62
+      ],
+      "moyenne_dh": 35.69,
+      "ecart_type_dh": 8.28,
+      "effet_shap_dh": -1.2,
+      "stable": false
+    }
+  },
+  "stables": [
+    "dci",
+    "forme",
+    "nb_unites",
+    "statut"
+  ],
+  "instables": [
+    "dosage_unite",
+    "dosage_valeur",
+    "taux_remboursement"
+  ]
+}
