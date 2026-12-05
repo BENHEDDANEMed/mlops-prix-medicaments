@@ -1,0 +1,15 @@
+# Image de base : Python 3.14 leger (meme version que nos postes)
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# 1. Dependances d'abord : cette couche reste en cache tant que
+#    requirements-service.txt ne change pas
+COPY requirements-service.txt .
+RUN pip install --no-cache-dir -r requirements-service.txt
+
+# 2. Code ensuite : modifier main.py ne reinstalle pas les dependances
+COPY service/ service/
+
+EXPOSE 8000
+CMD ["uvicorn", "service.main:app", "--host", "0.0.0.0", "--port", "8000"]
