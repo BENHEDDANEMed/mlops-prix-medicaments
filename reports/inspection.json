@@ -1,0 +1,77 @@
+{
+  "lignes": 5917,
+  "colonnes": {
+    "CODE": {
+      "type": "int64",
+      "manquantes": 0,
+      "valeurs_distinctes": 5917
+    },
+    "NOM": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 2839
+    },
+    "DCI1": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 1134
+    },
+    "DOSAGE1": {
+      "type": "str",
+      "manquantes": 181,
+      "valeurs_distinctes": 590
+    },
+    "UNITE_DOSAGE1": {
+      "type": "str",
+      "manquantes": 171,
+      "valeurs_distinctes": 71
+    },
+    "FORME": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 182
+    },
+    "PRESENTATION": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 641
+    },
+    "PPV": {
+      "type": "float64",
+      "manquantes": 0,
+      "valeurs_distinctes": 2045
+    },
+    "PH": {
+      "type": "float64",
+      "manquantes": 0,
+      "valeurs_distinctes": 1830
+    },
+    "PRIX_BR": {
+      "type": "float64",
+      "manquantes": 0,
+      "valeurs_distinctes": 2033
+    },
+    "PRINCEPS_GENERIQUE": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 2
+    },
+    "TAUX_REMBOURSEMENT": {
+      "type": "str",
+      "manquantes": 0,
+      "valeurs_distinctes": 2
+    }
+  },
+  "codes_en_double": 0,
+  "doublons_hors_code": 692,
+  "ppv_nuls": 208,
+  "dosages_non_numeriques": 765,
+  "statuts": {
+    "P": 3031,
+    "G": 2886
+  },
+  "taux_remboursement": {
+    "70%": 3940,
+    "0%": 1977
+  }
+}
