@@ -1,0 +1,64 @@
+donnees:
+  brut: data/raw/ref-des-medicaments.xlsx
+  inspection: reports/inspection.json
+  lignes_min: 1000
+  # nom utilise dans le code : nom exact dans le fichier CNOPS
+  colonnes:
+    code: CODE
+    nom: NOM
+    dci: DCI1
+    dosage_valeur: DOSAGE1
+    dosage_unite: UNITE_DOSAGE1
+    forme: FORME
+    presentation: PRESENTATION
+    ppv: PPV
+    prix_hopital: PH
+    base_remboursement: PRIX_BR
+    statut: PRINCEPS_GENERIQUE
+    taux_remboursement: TAUX_REMBOURSEMENT
+
+preparation:
+  complet: data/prepared/complet.csv
+  train: data/prepared/train.csv
+  test: data/prepared/test.csv
+  taille_test: 0.2
+  graine: 42
+
+# Contrat des variables du modele (T3) : memes noms que src/preparer.py et l'API
+variables:
+  cible: ppv
+  categorielles: [dci, forme, dosage_unite, statut]
+  numeriques: [dosage_valeur, nb_unites, taux_remboursement]
+  interdites: [prix_hopital, base_remboursement]   # fuite de donnees : derives du PPV
+
+modeles:
+  dossier: models
+  rapports: reports
+  reference:
+    groupes: [dci, forme]          # mediane du PPV par molecule et forme
+  foret:
+    n_estimators: 300
+    max_depth: null
+    min_samples_leaf: 2
+  lineaire:
+    alpha: 1.0                     # Ridge sur le log du prix
+
+automl:
+  budgets: [10, 30, 60, 120]
+  metrique: mae
+  budget_ci: 10
+
+qualite:
+  r2_min: 0.6
+  battre_reference: true
+
+anomalies:
+  min_equivalents: 2
+  seuil_equivalents: 2.0
+  seuil_modele: 2.0
+  plis_cv: 5
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experience: prix-medicaments
+  modele_enregistre: prix-medicaments
