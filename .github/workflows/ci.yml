@@ -88,3 +88,37 @@ jobs:
           path: |
             reports/
             dvc.lock
+
+  interface:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: interface
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: interface/package-lock.json
+
+      - name: Installer les dependances (npm ci)
+        run: npm ci
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Construction (vite build)
+        run: npm run build
+
+      - name: Construire l'image nginx
+        run: docker build -t prix-interface:ci .
+
+      - name: Tester l'image
+        run: |
+          # Adresse IP sans DNS : nginx demarre meme sans API dans la CI
+          docker run -d -p 8080:80 -e API_URL=http://127.0.0.1:9 --name prix-interface prix-interface:ci
+          curl --fail --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/ | grep -q "<div id=\"root\">"
