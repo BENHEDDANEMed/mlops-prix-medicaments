@@ -20,7 +20,7 @@ class Medicament(BaseModel):
     nb_unites: float | None = Field(default=None, ge=0)
     taux_remboursement: float | None = Field(default=None, ge=0, le=100)
 
-    model_config = {"json_schema_extra": {"example": {
+    model_config = {"str_strip_whitespace": True, "json_schema_extra": {"example": {
         "dci": "PARACETAMOL", "forme": "COMPRIME", "statut": "G",
         "dosage_valeur": 500, "dosage_unite": "MG",
         "nb_unites": 16, "taux_remboursement": 70,
