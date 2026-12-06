@@ -8,6 +8,10 @@ WORKDIR /app
 COPY requirements-service.txt .
 RUN pip install --no-cache-dir -r requirements-service.txt
 
+# 2. Code du pipeline utilise par le vrai modele (T21) : contrat, explicateur SHAP, reglages
+COPY params.yaml .
+COPY src/ src/
+
 # 2. Code ensuite : modifier main.py ne reinstalle pas les dependances
 COPY service/ service/
 

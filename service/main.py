@@ -6,7 +6,9 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from service import modele_factice as modele
+from service.choix_modele import (
+    modele,  # vrai modele @production si exporte, sinon factice
+)
 
 app = FastAPI(title="API prix des medicaments", version="0.1")
 
