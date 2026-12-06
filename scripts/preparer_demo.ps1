@@ -4,7 +4,7 @@
 #
 # Usage : powershell -ExecutionPolicy Bypass -File scripts\preparer_demo.ps1
 $ErrorActionPreference = "Stop"
-$cluster = "kind"          # nom du cluster kind (kind get clusters)
+$cluster = "prix-medicaments"   # nom du cluster kind cree au T20 (kind get clusters)
 $image   = "prix-api:2.0"
 $corps   = '{"dci":"PARACETAMOL","forme":"COMPRIME","statut":"G","dosage_valeur":500,"dosage_unite":"MG","nb_unites":16,"taux_remboursement":70}'
 
