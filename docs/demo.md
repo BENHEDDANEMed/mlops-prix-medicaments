@@ -37,6 +37,15 @@ dans Kubernetes (vérifié par `scripts/preparer_demo.ps1`).
 Mesurées avec le vrai modèle (forêt, version @production) : /predict ≈ 70 ms, /explain ≈ 140 ms
 (poste de développement). À remesurer sur le PC de démo.
 
+## Après la démo
+
+Le Quick run Prefect (`budget_flaml: 10`) contourne DVC : `reports/` ne garde qu'un budget FLAML et
+ne correspond plus à `dvc.lock`. Remettre les rapports suivis par Git :
+
+```powershell
+git checkout -- reports dvc.lock
+```
+
 ## Si quelque chose plante
 
 - Une étape en ligne bloque (GitHub, Prefect) : passer à la capture correspondante dans les diapositives.
