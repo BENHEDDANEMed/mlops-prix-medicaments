@@ -1,2 +1,16 @@
-fastapi>=0.115
-uvicorn>=0.30
+# Versions FIGEES : le modele exporte (joblib) ne se relit de facon fiable
+# qu'avec les memes versions que l'environnement qui l'a entraine et exporte.
+# A changer en meme temps que le .venv, puis relancer src.exporter_modele.
+fastapi==0.165.0
+uvicorn==0.55.0
+# Vrai modele (T21)
+pandas==3.1.2
+pyarrow==26.0.1      # format interne des textes de pandas 3
+numpy==2.5.5
+scikit-learn==1.9.1
+pyyaml==6.0.4
+joblib==1.6.0
+shap==0.54.1
+flaml[automl]==2.8.0
+lightgbm==4.7.0      # installes par flaml[automl] : figes aussi
+xgboost==2.1.4

@@ -26,8 +26,8 @@ jobs:
       - name: Analyse statique (ruff)
         run: ruff check .
 
-      - name: Tests (pytest)
-        run: pytest -q
+      - name: Tests avec couverture (pytest)
+        run: pytest -q --cov=src --cov=service --cov-report=term
 
   image-docker:
     needs: qualite
@@ -46,3 +46,45 @@ jobs:
           curl --fail -X POST http://127.0.0.1:8000/predict \
             -H "Content-Type: application/json" \
             -d '{"dci":"PARACETAMOL","forme":"COMPRIME","statut":"G","dosage_valeur":500,"dosage_unite":"MG","nb_unites":16,"taux_remboursement":70}'
+
+  pipeline:
+    needs: qualite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Installer les dependances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Recuperer les donnees (data.gov.ma)
+        run: dvc update data/raw/ref-des-medicaments.xlsx.dvc
+
+      - name: Budget FLAML reduit pour la CI
+        run: |
+          python -c "import yaml; p = yaml.safe_load(open('params.yaml', encoding='utf-8')); p['automl']['budgets'] = [p['automl']['budget_ci']]; yaml.safe_dump(p, open('params.yaml', 'w', encoding='utf-8'), allow_unicode=True, sort_keys=False)"
+          grep -A1 "budgets" params.yaml
+
+      - name: Rejouer le pipeline DVC
+        run: dvc repro
+
+      - name: Porte qualite
+        run: python -m src.verifier_qualite
+
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-pipeline
+          path: |
+            reports/
+            dvc.lock

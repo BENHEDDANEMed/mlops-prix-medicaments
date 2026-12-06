@@ -1,0 +1,24 @@
+# T16 : deploiement du workflow de reentrainement (comme au TP6, bloc D3).
+#   prefect work-pool create pool-projet --type process
+#   prefect deploy --all
+#   prefect worker start --pool pool-projet
+name: mlops-prix-medicaments
+prefect-version: 3.0.0
+
+pull:
+  # Dossier du depot sur le poste qui deploie (comme au TP6). $PWD n'existe pas sous
+  # PowerShell : on part de USERPROFILE. Adapter cette ligne si le depot est ailleurs.
+  - prefect.deployments.steps.set_working_directory:
+      directory: "{{ $USERPROFILE }}\\Documents\\mlops-prix-medicaments"
+
+deployments:
+  - name: hebdomadaire
+    entrypoint: flows/flow_reentrainement.py:reentrainement
+    description: Chaque lundi 6 h - rejouer, valider, promouvoir, notifier.
+    parameters:
+      budget_flaml: null          # null = dvc repro complet ; Quick run de demo : 10
+    work_pool:
+      name: pool-projet
+    schedules:
+      - cron: "0 6 * * 1"
+        timezone: Africa/Casablanca

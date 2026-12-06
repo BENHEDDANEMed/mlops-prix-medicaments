@@ -36,7 +36,7 @@ spec:
           resources:
             requests:              # reserve pour chaque pod
               cpu: "100m"          # 0,1 coeur
-              memory: "128Mi"
+              memory: "384Mi"      # le vrai modele (foret + SHAP) utilise ~360 Mo
             limits:                # plafond a ne pas depasser
               cpu: "500m"
-              memory: "256Mi"
+              memory: "768Mi"
