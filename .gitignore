@@ -23,3 +23,5 @@ mlflow.db
 Thumbs.db
 # Modele exporte pour l'API (T21), regenere par python -m src.exporter_modele
 service/modele_prod/
+# Base locale de Prefect (T16), creee par scripts/prefect.ps1
+/.prefect/
