@@ -1,0 +1,54 @@
+# Interface web (T18) dans le cluster : nginx sert le tableau de bord et redirige /api vers l'API.
+# Fichier separe de deployment.yaml : on l'applique seul, sans toucher a la version de l'API.
+#   python -m src.exporter_interface                        # donnees du tableau de bord
+#   docker build -t prix-interface:1.0 interface
+#   kind load docker-image prix-interface:1.0 --name prix-medicaments
+#   kubectl apply -f k8s/interface.yaml
+#   kubectl port-forward service/prix-interface 8081:80    # puis http://127.0.0.1:8081
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prix-interface
+spec:
+  replicas: 1                      # fichiers statiques : un pod suffit
+  selector:
+    matchLabels:
+      app: prix-interface
+  template:
+    metadata:
+      labels:
+        app: prix-interface
+    spec:
+      containers:
+        - name: interface
+          image: prix-interface:1.0
+          imagePullPolicy: IfNotPresent   # image chargee avec kind load
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL        # Service prix-api : port 80 (et non 8000, port des pods)
+              value: http://prix-api
+          readinessProbe:          # pas de trafic tant que nginx ne repond pas
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prix-interface             # adresse dans le cluster : http://prix-interface
+spec:
+  selector:
+    app: prix-interface
+  ports:
+    - port: 80
+      targetPort: 80
