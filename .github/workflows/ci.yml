@@ -26,8 +26,24 @@ jobs:
       - name: Analyse statique (ruff)
         run: ruff check .
 
-      - name: Tests (pytest)
-        run: pytest -q
+      - name: Tests avec couverture (au moins 70 %)
+        run: pytest -q --cov=src --cov-fail-under=70
+
+      - name: Pipeline sur le jeu fictif, budget FLAML reduit
+        run: |
+          python -m src.entrainer --fictif
+          python -m src.entrainer_automl --fictif --budgets 10
+          python -m src.evaluer
+
+      - name: Regle de qualite
+        run: python -m src.verifier_qualite
+
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: reports/
 
   image-docker:
     needs: qualite
