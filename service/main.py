@@ -1,4 +1,6 @@
 """API de prediction du prix des medicaments (T17)."""
+import os
+import socket
 from typing import Literal
 
 from fastapi import FastAPI
@@ -7,6 +9,10 @@ from pydantic import BaseModel, Field
 from service import modele_factice as modele
 
 app = FastAPI(title="API prix des medicaments", version="0.1")
+
+# Version de l'image, donnee au build (docker build --build-arg VERSION_API=2.0).
+# Le client Kubernetes (service/client.py) l'affiche pendant une mise a jour.
+VERSION_API = os.getenv("VERSION_API", "dev")
 
 
 class Medicament(BaseModel):
@@ -38,7 +44,8 @@ def normaliser(medicament: Medicament) -> dict:
 
 @app.get("/health")
 def health() -> dict:
-    return {"statut": "ok", "modele": "prix-medicaments", "version": modele.VERSION}
+    return {"statut": "ok", "modele": "prix-medicaments", "version": modele.VERSION,
+            "version_api": VERSION_API, "pod": socket.gethostname()}
 
 
 @app.post("/predict")
