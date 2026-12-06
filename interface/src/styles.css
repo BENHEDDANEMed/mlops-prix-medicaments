@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* Palette du modele retenu (creme + citron) ; mise en page et dynamique reprises de la video de reference :
+   coque sombre, barre laterale sombre a pastille active, panneau central flottant, cartes en verre depoli. */
+@theme {
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --color-encre: #111311;
+  --color-coque: #0c0e0b;
+  --color-gris: #5f645b;
+  --color-ligne: #e4e8da;
+  --color-fond: #f6f7f1;
+  --color-creme: #fbfbf5;
+  --color-citron: #c6f432;
+  --color-citron-fonce: #6f9a00;
+  --color-orange: #ffb36b;
+  --color-corail: #ff8a4c;
+  --color-menthe: #e9fbc4;
+  --radius-carte: 1.4rem;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-encre);
+  /* Coque sombre avec halo citron, comme le fond bleu nuit de la video */
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(198, 244, 50, 0.16) 0%, transparent 60%),
+    radial-gradient(700px 500px at 100% 0%, rgba(255, 179, 107, 0.10) 0%, transparent 55%),
+    var(--color-coque);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+.chiffres { font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+
+/* Panneau central flottant (degrade creme -> citron pale -> peche, lumiere en haut a gauche) */
+.panneau {
+  position: relative;
+  border-radius: 2rem;
+  background:
+    radial-gradient(900px 480px at 0% 0%, #ffffff 0%, transparent 60%),
+    radial-gradient(700px 520px at 100% 10%, #eefcc9 0%, transparent 60%),
+    radial-gradient(800px 600px at 60% 110%, #ffeedd 0%, transparent 60%),
+    linear-gradient(160deg, #f8f9f2 0%, #eef1e4 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+/* Cartes en verre depoli */
+.carte {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-carte);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -26px rgba(40, 50, 20, 0.35);
+}
+.carte-orange {
+  border-radius: var(--radius-carte);
+  background: linear-gradient(150deg, #ffd29c 0%, #ffad66 55%, #ff9150 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 40px -22px rgba(255, 120, 50, 0.7);
+}
+.carte-citron {
+  border-radius: var(--radius-carte);
+  background: linear-gradient(150deg, #e7ff8a 0%, #c6f432 55%, #9fdc1c 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 40px -22px rgba(140, 200, 20, 0.8);
+}
+.carte-sombre {
+  border-radius: var(--radius-carte);
+  background:
+    radial-gradient(420px 260px at 100% 0%, rgba(198, 244, 50, 0.14) 0%, transparent 70%),
+    linear-gradient(165deg, #1b1e19 0%, #0d0f0c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #f3f5ef;
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.9);
+}
+
+/* Actions rapides (rangee de pilules de la video) */
+.action {
+  display: flex; align-items: center; gap: .7rem;
+  border-radius: 1.1rem; padding: .7rem .85rem;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px -20px rgba(40, 50, 20, 0.5);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.action:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.9); box-shadow: 0 16px 30px -20px rgba(40, 50, 20, 0.55); }
+
+/* Controle segmente (7 j / 30 j / 90 j) */
+.segment { display: inline-flex; gap: .2rem; padding: .25rem; border-radius: 999px; background: rgba(17, 19, 17, 0.06); }
+.segment > button { position: relative; border-radius: 999px; padding: .35rem .8rem; font-size: .75rem; font-weight: 600; color: var(--color-gris); }
+.segment > button[aria-pressed="true"] { color: var(--color-encre); }
+
+/* Puces, boutons */
+.puce {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border-radius: 999px; padding: .2rem .65rem;
+  font-size: .72rem; font-weight: 600;
+  background: rgba(255, 255, 255, 0.7); border: 1px solid var(--color-ligne);
+}
+.puce-citron { background: var(--color-menthe); border-color: #d6f59a; color: #3d5a00; }
+.puce-orange { background: #fff0e2; border-color: #ffd7b3; color: #a2470b; }
+.puce-sombre { background: var(--color-encre); border-color: var(--color-encre); color: #fff; }
+
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 999px; padding: .6rem 1.1rem;
+  font-size: .85rem; font-weight: 600;
+  background: var(--color-encre); color: #fff;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.bouton:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(0,0,0,.6); }
+.bouton:disabled { opacity: .5; transform: none; box-shadow: none; cursor: not-allowed; }
+.bouton-citron { background: var(--color-citron); color: var(--color-encre); }
+.bouton-clair { background: rgba(255,255,255,.8); color: var(--color-encre); border: 1px solid var(--color-ligne); }
+
+/* Boutons ronds de la barre du haut */
+.rond {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); color: #d9ddd2;
+  transition: background .15s ease, transform .15s ease;
+}
+.rond:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+
+.champ {
+  width: 100%;
+  border-radius: 999px; padding: .6rem 1rem;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid var(--color-ligne);
+  font-size: .88rem; outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.champ:focus { border-color: var(--color-citron-fonce); box-shadow: 0 0 0 4px rgba(198, 244, 50, .35); }
+.champ-sombre {
+  background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); color: #f3f5ef;
+}
+.champ-sombre::placeholder { color: rgba(243, 245, 239, 0.45); }
+.champ-sombre:focus { border-color: rgba(198, 244, 50, 0.6); box-shadow: 0 0 0 4px rgba(198, 244, 50, .15); }
+select.champ { appearance: none; background-image: none; }
+
+kbd.touche {
+  border-radius: .45rem; padding: .05rem .4rem; font-size: .65rem; font-family: inherit;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: rgba(243, 245, 239, 0.6);
+}
+
+:focus-visible { outline: 2px solid var(--color-citron); outline-offset: 2px; }
+
+/* Defilement discret */
+.defile { scrollbar-width: thin; scrollbar-color: #d9ddd2 transparent; }
+.defile-sombre { scrollbar-width: thin; scrollbar-color: #2a2e27 transparent; }
+
+/* Barre de progression */
+.barre { height: .45rem; border-radius: 999px; background: rgba(17, 19, 17, 0.08); overflow: hidden; }
+.barre > span { display: block; height: 100%; border-radius: 999px; background: var(--color-citron-fonce); }
+
+/* Graphiques recharts : textes discrets */
+.recharts-cartesian-axis-tick-value { font-size: 11px; fill: #7a7f74; }
+.recharts-tooltip-wrapper { outline: none; }
+.recharts-surface:focus { outline: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Donnees du tableau de bord : regenerees par python -m src.exporter_interface (ENF-06)
+public/donnees/
