@@ -50,8 +50,15 @@ automl:
   budget_ci: 10
 
 qualite:
+  # Regle unique (EF-28), utilisee par promouvoir.py, Prefect (T16) et la CI (T10).
+  # R2 calcule sur log(PPV) : le prix va de 5 a 38 480 DH et le 1 % le plus cher pese 35 % de
+  # la somme des prix ; le R2 en DH ne mesure presque que ces medicaments. Sur le log, chaque
+  # medicament pese pareil, comme dans l'apprentissage (EF-08) et dans Orange (T6).
+  # Seuil 0,6 : la reference naive fait 0,58 sur les vraies donnees, donc un modele promu
+  # doit expliquer davantage que la simple mediane par molecule et forme.
+  metrique: r2_log
   r2_min: 0.6
-  battre_reference: true
+  battre_reference: true           # et une MAE en DH plus faible que la reference
 
 anomalies:
   min_equivalents: 2

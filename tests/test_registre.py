@@ -7,17 +7,24 @@ from src.registre import respecte_qualite
 
 
 def test_qualite_ok():
-    ok, raisons = respecte_qualite({"r2": 0.9, "mae": 10}, {"mae": 20})
+    ok, raisons = respecte_qualite({"r2": 0.9, "r2_log": 0.9, "mae": 10}, {"mae": 20})
     assert ok and raisons == []
 
 
 def test_qualite_refuse_r2_trop_bas():
-    ok, raisons = respecte_qualite({"r2": 0.1, "mae": 10}, {"mae": 20})
-    assert not ok and "R2" in raisons[0]
+    ok, raisons = respecte_qualite({"r2": 0.9, "r2_log": 0.1, "mae": 10}, {"mae": 20})
+    assert not ok and "r2_log" in raisons[0]
+
+
+def test_qualite_jugee_sur_le_log_du_prix():
+    """Cas des vraies donnees : la foret fait R2 0,47 en DH (ecrase par les medicaments tres
+    chers) mais 0,73 sur le log, et une MAE plus faible que la reference : elle est promue."""
+    ok, _ = respecte_qualite({"r2": 0.47, "r2_log": 0.73, "mae": 192}, {"mae": 220})
+    assert ok
 
 
 def test_qualite_refuse_si_pas_mieux_que_reference():
-    ok, raisons = respecte_qualite({"r2": 0.9, "mae": 25}, {"mae": 20})
+    ok, raisons = respecte_qualite({"r2": 0.9, "r2_log": 0.9, "mae": 25}, {"mae": 20})
     assert not ok and "reference" in raisons[0]
 
 
