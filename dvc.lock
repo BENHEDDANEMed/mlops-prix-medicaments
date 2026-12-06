@@ -1,0 +1,390 @@
+schema: '2.0'
+stages:
+  inspecter:
+    cmd: python -m src.inspecter
+    deps:
+    - path: data/raw/ref-des-medicaments.xlsx
+      hash: md5
+      md5: 68a57c72d5eeb4c5256fba3322393d32
+      size: 530243
+    - path: src/inspecter.py
+      hash: md5
+      md5: 693d8e915423c393dbcb217f51faae02
+      size: 1938
+    params:
+      params.yaml:
+        donnees:
+          brut: data/raw/ref-des-medicaments.xlsx
+          inspection: reports/inspection.json
+          lignes_min: 1000
+          colonnes:
+            code: CODE
+            nom: NOM
+            dci: DCI1
+            dosage_valeur: DOSAGE1
+            dosage_unite: UNITE_DOSAGE1
+            forme: FORME
+            presentation: PRESENTATION
+            ppv: PPV
+            prix_hopital: PH
+            base_remboursement: PRIX_BR
+            statut: PRINCEPS_GENERIQUE
+            taux_remboursement: TAUX_REMBOURSEMENT
+    outs:
+    - path: reports/inspection.json
+      hash: md5
+      md5: 1329227f20c6e233d5fe829737296af5
+      size: 1566
+  preparer:
+    cmd: python -m src.preparer
+    deps:
+    - path: data/raw/ref-des-medicaments.xlsx
+      hash: md5
+      md5: 68a57c72d5eeb4c5256fba3322393d32
+      size: 530243
+    - path: src/preparer.py
+      hash: md5
+      md5: fd757e6eca1537cc22750dba42d103ad
+      size: 3891
+    params:
+      params.yaml:
+        donnees:
+          brut: data/raw/ref-des-medicaments.xlsx
+          inspection: reports/inspection.json
+          lignes_min: 1000
+          colonnes:
+            code: CODE
+            nom: NOM
+            dci: DCI1
+            dosage_valeur: DOSAGE1
+            dosage_unite: UNITE_DOSAGE1
+            forme: FORME
+            presentation: PRESENTATION
+            ppv: PPV
+            prix_hopital: PH
+            base_remboursement: PRIX_BR
+            statut: PRINCEPS_GENERIQUE
+            taux_remboursement: TAUX_REMBOURSEMENT
+        preparation:
+          complet: data/prepared/complet.csv
+          train: data/prepared/train.csv
+          test: data/prepared/test.csv
+          taille_test: 0.2
+          graine: 42
+    outs:
+    - path: data/prepared/complet.csv
+      hash: md5
+      md5: 912fe46557f61a064fb2d0ce61fcc145
+      size: 561587
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: a4014fe1993014c0c6538b003b74fd71
+      size: 112720
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 3b1c72f98d4adbb4fd430c1ed91f55a2
+      size: 448974
+  entrainer:
+    cmd: python -m src.entrainer
+    deps:
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: a4014fe1993014c0c6538b003b74fd71
+      size: 112720
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 3b1c72f98d4adbb4fd430c1ed91f55a2
+      size: 448974
+    - path: src/commun.py
+      hash: md5
+      md5: e1180f80fd843063bd91a2df69f1b178
+      size: 5761
+    - path: src/entrainer.py
+      hash: md5
+      md5: e19ec1eec61e3006f7f41c32c0e62954
+      size: 3491
+    - path: src/modeles.py
+      hash: md5
+      md5: 88e76136188e8d1a0a15a8726568adf8
+      size: 1972
+    params:
+      params.yaml:
+        modeles:
+          dossier: models
+          rapports: reports
+          reference:
+            groupes:
+            - dci
+            - forme
+          foret:
+            n_estimators: 300
+            max_depth:
+            min_samples_leaf: 2
+          lineaire:
+            alpha: 1.0
+        variables:
+          cible: ppv
+          categorielles:
+          - dci
+          - forme
+          - dosage_unite
+          - statut
+          numeriques:
+          - dosage_valeur
+          - nb_unites
+          - taux_remboursement
+          interdites:
+          - prix_hopital
+          - base_remboursement
+    outs:
+    - path: models/foret.joblib
+      hash: md5
+      md5: b374dc3dc47699c3468c9a992da5f3af
+      size: 44546483
+    - path: models/lineaire.joblib
+      hash: md5
+      md5: 546946b751ce71f3858264709ff4e61a
+      size: 41444
+    - path: models/reference.joblib
+      hash: md5
+      md5: 856910c9c1549890716f2c2694d8276b
+      size: 81691
+    - path: reports/entrainement.json
+      hash: md5
+      md5: 5f3845b3cb74aafc2b153051576554ea
+      size: 448
+  automl:
+    cmd: python -m src.entrainer_automl
+    deps:
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: a4014fe1993014c0c6538b003b74fd71
+      size: 112720
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 3b1c72f98d4adbb4fd430c1ed91f55a2
+      size: 448974
+    - path: reports/entrainement.json
+      hash: md5
+      md5: 5f3845b3cb74aafc2b153051576554ea
+      size: 448
+    - path: src/commun.py
+      hash: md5
+      md5: e1180f80fd843063bd91a2df69f1b178
+      size: 5761
+    - path: src/entrainer_automl.py
+      hash: md5
+      md5: d7aea96daf9d18c119bd266140930fba
+      size: 5551
+    params:
+      params.yaml:
+        automl.budgets:
+        - 10
+        - 30
+        - 60
+        - 120
+        automl.metrique: mae
+    outs:
+    - path: reports/budget_flaml.json
+      hash: md5
+      md5: 91912d6675db46be22ac0b6b8d6a6966
+      size: 834
+    - path: reports/budget_flaml.png
+      hash: md5
+      md5: 27a050aaf1ad4995e6dc48df3684246e
+      size: 36863
+  evaluer:
+    cmd: python -m src.evaluer
+    deps:
+    - path: reports/budget_flaml.json
+      hash: md5
+      md5: 91912d6675db46be22ac0b6b8d6a6966
+      size: 834
+    - path: reports/entrainement.json
+      hash: md5
+      md5: 5f3845b3cb74aafc2b153051576554ea
+      size: 448
+    - path: src/evaluer.py
+      hash: md5
+      md5: fde94672fc2fd6678740ad2e36b1f705
+      size: 2538
+    - path: src/registre.py
+      hash: md5
+      md5: 549eb581e2cfc7a1cfa9cda41d932f20
+      size: 1731
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: ef2b5d07f2b3ec7929a17bf1a2b7f81c
+      size: 2541
+  anomalies:
+    cmd: python -m src.anomalies
+    deps:
+    - path: data/prepared/complet.csv
+      hash: md5
+      md5: 912fe46557f61a064fb2d0ce61fcc145
+      size: 561587
+    - path: src/anomalies.py
+      hash: md5
+      md5: ac594e8b105b1c7c9ca89d1ecad1bc42
+      size: 2605
+    params:
+      params.yaml:
+        anomalies:
+          min_equivalents: 2
+          seuil_equivalents: 2.0
+          seuil_modele: 2.0
+          plis_cv: 5
+    outs:
+    - path: reports/anomalies_equivalents.csv
+      hash: md5
+      md5: b61a36718f1008d85cb62371afcad2e9
+      size: 5236
+  anomalies_modele:
+    cmd: python -m src.anomalies_modele
+    deps:
+    - path: data/prepared/complet.csv
+      hash: md5
+      md5: 912fe46557f61a064fb2d0ce61fcc145
+      size: 561587
+    - path: src/anomalies.py
+      hash: md5
+      md5: ac594e8b105b1c7c9ca89d1ecad1bc42
+      size: 2605
+    - path: src/anomalies_modele.py
+      hash: md5
+      md5: 4b83f84a274536ca4ca6e9b897384f6d
+      size: 4574
+    - path: src/modeles.py
+      hash: md5
+      md5: 88e76136188e8d1a0a15a8726568adf8
+      size: 1972
+    params:
+      params.yaml:
+        anomalies:
+          min_equivalents: 2
+          seuil_equivalents: 2.0
+          seuil_modele: 2.0
+          plis_cv: 5
+        modeles:
+          dossier: models
+          rapports: reports
+          reference:
+            groupes:
+            - dci
+            - forme
+          foret:
+            n_estimators: 300
+            max_depth:
+            min_samples_leaf: 2
+          lineaire:
+            alpha: 1.0
+    outs:
+    - path: reports/prix_anormaux.csv
+      hash: md5
+      md5: c148fd1a38453aff6ec217cbc7c2fa15
+      size: 145295
+  expliquer:
+    cmd: python -m src.expliquer
+    deps:
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: a4014fe1993014c0c6538b003b74fd71
+      size: 112720
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 3b1c72f98d4adbb4fd430c1ed91f55a2
+      size: 448974
+    - path: reports/metrics.json
+      hash: md5
+      md5: ef2b5d07f2b3ec7929a17bf1a2b7f81c
+      size: 2541
+    - path: reports/prix_anormaux.csv
+      hash: md5
+      md5: c148fd1a38453aff6ec217cbc7c2fa15
+      size: 145295
+    - path: src/expliquer.py
+      hash: md5
+      md5: b46e6be6b104209ef047ab5e92962c24
+      size: 7730
+    params:
+      params.yaml:
+        explication:
+          fond: 50
+          n_global: 100
+          n_anomalies: 5
+          graines_lime:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+        fil_rouge:
+          dci: PARACETAMOL
+          forme: COMPRIME
+          statut: G
+          dosage_valeur: 500.0
+          dosage_unite: MG
+          nb_unites: 16.0
+          taux_remboursement: 70.0
+    outs:
+    - path: reports/explications.json
+      hash: md5
+      md5: 796b0545f62c73fe3be9e19c19ea5bbc
+      size: 6405
+    - path: reports/permutation.png
+      hash: md5
+      md5: d7f47fd35a6e4dd10b32e1bf602c33ee
+      size: 20925
+    - path: reports/shap_global.png
+      hash: md5
+      md5: 60faa2afee9291f1715b828765a71fbc
+      size: 20465
+  verifier_explications:
+    cmd: python -m src.verifier_explications
+    deps:
+    - path: reports/explications.json
+      hash: md5
+      md5: 796b0545f62c73fe3be9e19c19ea5bbc
+      size: 6405
+    - path: src/expliquer.py
+      hash: md5
+      md5: b46e6be6b104209ef047ab5e92962c24
+      size: 7730
+    - path: src/verifier_explications.py
+      hash: md5
+      md5: 63edf7106effc2951b56a77c5e98b92b
+      size: 8291
+    params:
+      params.yaml:
+        explication:
+          fond: 50
+          n_global: 100
+          n_anomalies: 5
+          graines_lime:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+        fil_rouge:
+          dci: PARACETAMOL
+          forme: COMPRIME
+          statut: G
+          dosage_valeur: 500.0
+          dosage_unite: MG
+          nb_unites: 16.0
+          taux_remboursement: 70.0
+    outs:
+    - path: reports/comparaison_lisible.md
+      hash: md5
+      md5: b7f89bf4569bc5245e0018e3a4875bb5
+      size: 1001
+    - path: reports/lime_stabilite.json
+      hash: md5
+      md5: d645d30d737d5ea08008a96c0603473a
+      size: 2072
+    - path: reports/phrase_fil_rouge.txt
+      hash: md5
+      md5: bda43c39a747d8c01d3d55287b4e4d9f
+      size: 289

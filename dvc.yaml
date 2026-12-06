@@ -1,0 +1,132 @@
+stages:
+  inspecter:
+    cmd: python -m src.inspecter
+    deps:
+      - src/inspecter.py
+      - data/raw/ref-des-medicaments.xlsx
+    params:
+      - donnees
+    outs:
+      - reports/inspection.json:
+          cache: false
+
+  preparer:
+    cmd: python -m src.preparer
+    deps:
+      - src/preparer.py
+      - data/raw/ref-des-medicaments.xlsx
+    params:
+      - donnees
+      - preparation
+    outs:
+      - data/prepared/complet.csv
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+
+  entrainer:
+    cmd: python -m src.entrainer
+    deps:
+      - src/entrainer.py
+      - src/modeles.py
+      - src/commun.py
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+    params:
+      - variables
+      - modeles
+    outs:
+      - models/reference.joblib
+      - models/foret.joblib
+      - models/lineaire.joblib
+    metrics:
+      - reports/entrainement.json:
+          cache: false
+
+  automl:
+    cmd: python -m src.entrainer_automl
+    deps:
+      - src/entrainer_automl.py
+      - src/commun.py
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+      - reports/entrainement.json
+    params:
+      - automl.budgets
+      - automl.metrique
+    metrics:
+      - reports/budget_flaml.json:
+          cache: false
+    plots:
+      - reports/budget_flaml.png:
+          cache: false
+
+  evaluer:
+    cmd: python -m src.evaluer
+    deps:
+      - src/evaluer.py
+      - src/registre.py
+      - reports/entrainement.json
+      - reports/budget_flaml.json
+    metrics:
+      - reports/metrics.json:
+          cache: false
+
+  anomalies:
+    cmd: python -m src.anomalies
+    deps:
+      - src/anomalies.py
+      - data/prepared/complet.csv
+    params:
+      - anomalies
+    outs:
+      - reports/anomalies_equivalents.csv
+
+  anomalies_modele:
+    cmd: python -m src.anomalies_modele
+    deps:
+      - src/anomalies_modele.py
+      - src/anomalies.py
+      - src/modeles.py
+      - data/prepared/complet.csv
+    params:
+      - anomalies
+      - modeles
+    outs:
+      - reports/prix_anormaux.csv:
+          cache: false
+
+  expliquer:
+    cmd: python -m src.expliquer
+    deps:
+      - src/expliquer.py
+      - reports/metrics.json
+      - reports/prix_anormaux.csv
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+    params:
+      - explication
+      - fil_rouge
+    outs:
+      - reports/explications.json:
+          cache: false
+      - reports/shap_global.png:
+          cache: false
+      - reports/permutation.png:
+          cache: false
+
+  verifier_explications:
+    cmd: python -m src.verifier_explications
+    deps:
+      - src/verifier_explications.py
+      - src/expliquer.py
+      - reports/explications.json
+    params:
+      - explication
+      - fil_rouge
+    outs:
+      - reports/lime_stabilite.json:
+          cache: false
+      - reports/comparaison_lisible.md:
+          cache: false
+      - reports/phrase_fil_rouge.txt:
+          cache: false
