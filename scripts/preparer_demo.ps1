@@ -12,6 +12,14 @@ function Prix($url) {
     (Invoke-RestMethod -Method Post -Uri "$url/predict" -ContentType "application/json" -Body $corps).prix_estime_dh
 }
 
+function Attendre($url) {
+    # Le vrai modele (foret + SHAP) met plusieurs secondes a se charger : on attend /health (60 s max)
+    for ($i = 0; $i -lt 30; $i++) {
+        try { Invoke-RestMethod "$url/health" -TimeoutSec 2 | Out-Null; return } catch { Start-Sleep -Seconds 2 }
+    }
+    throw "L'API ne repond pas sur $url/health apres 60 s"
+}
+
 Write-Host "1. Export du modele @production"
 python -m src.exporter_modele
 $attendu = (Get-Content service\modele_prod\fil_rouge.json -Raw | ConvertFrom-Json).prix_estime_dh
@@ -22,18 +30,22 @@ docker build --build-arg VERSION_API=2.0 -t $image .
 Write-Host "3. Verification dans Docker"
 docker rm -f prix-api-demo 2>$null | Out-Null
 docker run -d -p 8000:8000 --name prix-api-demo $image | Out-Null
-Start-Sleep -Seconds 8
+Attendre "http://127.0.0.1:8000"
 $docker = Prix "http://127.0.0.1:8000"
 docker rm -f prix-api-demo | Out-Null
 
 Write-Host "4. Chargement dans kind et mise a jour sans coupure"
 kind load docker-image $image --name $cluster
+# k8s/ d'abord : applique la memoire 384Mi/768Mi (le vrai modele utilise ~360 Mo) et repart de l'image 1.0.
+# Sans cela, set image vers une etiquette deja en place (2.0 du T20) ne relancerait aucun pod.
+kubectl apply -f k8s/
+kubectl rollout status deployment/prix-api --timeout=180s
 kubectl set image deployment/prix-api api=$image
 kubectl rollout status deployment/prix-api --timeout=180s
 
 Write-Host "5. Verification dans Kubernetes"
 $pf = Start-Process kubectl -ArgumentList "port-forward service/prix-api 8080:80" -PassThru -WindowStyle Hidden
-Start-Sleep -Seconds 4
+Attendre "http://127.0.0.1:8080"
 $k8s = Prix "http://127.0.0.1:8080"
 Stop-Process -Id $pf.Id
 
