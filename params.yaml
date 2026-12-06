@@ -57,7 +57,7 @@ qualite:
   # Seuil 0,6 : la reference naive fait 0,58 sur les vraies donnees, donc un modele promu
   # doit expliquer davantage que la simple mediane par molecule et forme.
   metrique: r2_log
-  r2_min: 0.6
+  r2_min: 0.99                    # DEMO T10 : seuil volontairement trop strict
   battre_reference: true           # et une MAE en DH plus faible que la reference
 
 anomalies:
