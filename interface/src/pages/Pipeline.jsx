@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
-import { ArrowDown, CircleCheck, CircleX, Crown, Timer } from "lucide-react";
+import { ArrowDown, Boxes, CircleCheck, CircleX, Crown, FileText, Scale, Sparkles, Target, Timer, TriangleAlert } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Carte, DonneesAbsentes, EnTete, InfoBulle } from "../composants/ui.jsx";
+import { ActionEnTete, Anneau, Carte, DonneesAbsentes, EnTete, InfoBulle, Kpi } from "../composants/ui.jsx";
 import { useDonnees } from "../donnees.jsx";
-import { dh, nombre, nomModele } from "../format.js";
+import { dh, nombre, nomModele, nomVariable } from "../format.js";
 
 const DESCRIPTIONS = {
   inspecter: "Contrôle du fichier CNOPS brut", preparer: "Nettoyage, dosage, découpage 80 / 20",
@@ -21,6 +21,28 @@ export function passeRegle(m, reference, qualite) {
   const r2Ok = r2Log(m) >= qualite.r2_min;
   const maeOk = !qualite.battre_reference || !reference || m.mae < reference.mae;
   return r2Ok && maeOk;
+}
+
+/** Objectifs qualite affiches en anneaux (cartes « Goals » de la video). */
+export function construireObjectifs(m, q, lime) {
+  const r2 = r2Log(m.candidat) ?? 0;
+  const gain = m.reference?.mae ? 1 - m.candidat.mae / m.reference.mae : 0;
+  const nbVar = lime ? Object.keys(lime.variables).length : 0;
+  const objectifs = [
+    { titre: "R² sur log(PPV)", icone: Target, aide: `Objectif : au moins ${q.r2_min} (params.yaml)`, ok: r2 >= q.r2_min,
+      part: r2, affiche: `${Math.round(r2 * 100)} %`, unite: "R² log",
+      lignes: [["Actuel", nombre(r2, 3)], ["Objectif", `≥ ${q.r2_min}`]] },
+    { titre: "Erreur sous la référence", icone: Scale, aide: "La MAE doit être plus faible que la médiane par molécule et forme",
+      ok: gain > 0, part: 1 - gain, affiche: `${Math.round((1 - gain) * 100)} %`, unite: "de la référence",
+      lignes: [["Modèle", dh(m.candidat.mae, 0)], ["Référence", dh(m.reference?.mae, 0)], ["Gain", `−${nombre(gain * 100, 1)} %`]] },
+  ];
+  if (lime) {
+    const part = lime.stables.length / nbVar;
+    objectifs.push({ titre: "Explications stables", icone: Sparkles, aide: "Variables dont LIME garde le signe sur les 5 graines",
+      ok: part >= 0.5, part, affiche: `${lime.stables.length}/${nbVar}`, unite: "stables",
+      lignes: [["Stables", lime.stables.map(nomVariable).join(", ")], ["Instables", `${lime.instables.length}`]] });
+  }
+  return objectifs;
 }
 
 function Etape({ e, i, dernier }) {
@@ -54,29 +76,47 @@ export default function Pipeline() {
     .sort((a, b) => (r2Log(b) ?? -9) - (r2Log(a) ?? -9));
   const budgets = (tableau.budget_flaml ?? []).map((b) => ({ ...b, etiquette: `${b.budget_s} s` }));
   const etapes = tableau.pipeline ?? [];
+  const objectifs = construireObjectifs(m, q, tableau.lime);
 
   return (
     <div className="grid gap-5">
-      <div className="grid gap-4 md:grid-cols-3">
-        <Carte index={0} className="carte-citron">
-          <p className="flex items-center gap-2 text-sm font-semibold"><Crown className="size-4" />En production</p>
-          <p className="mt-3 text-[2.2rem] leading-none font-semibold">{nomModele(m.meilleur)}</p>
-          <p className="mt-1.5 text-xs text-encre/70">Registre MLflow · alias @production · version {m.version_registre}</p>
-        </Carte>
-        <Carte index={1} className="carte">
-          <p className="text-sm font-semibold">R² sur log(PPV)</p>
-          <p className="mt-3 text-[2.2rem] leading-none font-semibold">{nombre(r2Log(m.candidat), 3)}</p>
-          <p className="mt-1.5 text-xs text-gris">Seuil {q.r2_min} · référence {nombre(r2Log(m.reference), 3)}</p>
-        </Carte>
-        <Carte index={2} className="carte-sombre">
-          <p className="text-sm font-semibold">Erreur moyenne (MAE)</p>
-          <p className="mt-3 text-[2.2rem] leading-none font-semibold">{dh(m.candidat?.mae, 0)}</p>
-          <p className="mt-1.5 text-xs text-white/55">Référence {dh(m.reference?.mae, 0)} · MAPE {nombre(m.candidat?.mape, 1)} %</p>
-        </Carte>
+      <ActionEnTete>
+        <a className="bouton py-2 text-xs" href="https://github.com/BENHEDDANEMed/mlops-prix-medicaments/blob/main/MODEL_CARD.md"
+          target="_blank" rel="noreferrer"><FileText className="size-3.5" />Model Card</a>
+      </ActionEnTete>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi index={0} titre="Objectifs atteints" icone={CircleCheck} valeur={objectifs.filter((o) => o.ok).length}
+          puce={`sur ${objectifs.length}`} pied="Règle de promotion de params.yaml" />
+        <Kpi index={1} titre="À surveiller" icone={TriangleAlert} valeur={objectifs.filter((o) => !o.ok).length} tonPuce="orange"
+          puce="suivi" pied="Objectifs non atteints" />
+        <Kpi index={2} titre="Modèles comparés" icone={Boxes} valeur={modeles.length} puce={`${modeles.filter((x) => x.ok).length} passent`}
+          pied="Référence, forêt, Ridge et FLAML" />
+        <Kpi index={3} titre="Modèle en production" icone={Crown} texte={nomModele(m.meilleur)} puce={`v${m.version_registre}`}
+          pied="Registre MLflow · alias @production" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {objectifs.map((o, i) => (
+          <Carte key={o.titre} index={4 + i} className="carte">
+            <EnTete titre={<span className="flex items-center gap-2"><span className={`grid size-7 place-items-center rounded-lg ${o.ok ? "bg-menthe text-[#3d5a00]" : "bg-[#fff0e2] text-[#a2470b]"}`}><o.icone className="size-3.5" /></span>{o.titre}</span>}
+              sousTitre={o.aide} />
+            <div className="flex items-center gap-5">
+              <Anneau part={o.part} couleur={o.ok ? "#6f9a00" : "#ff8a4c"}>
+                <span><span className="block text-xl font-semibold">{o.affiche}</span><span className="block text-[0.62rem] text-gris">{o.unite}</span></span>
+              </Anneau>
+              <dl className="grid gap-2 text-xs">
+                {o.lignes.map(([k, v]) => (
+                  <div key={k}><dt className="text-[0.66rem] tracking-wide text-gris uppercase">{k}</dt><dd className="text-base font-semibold">{v}</dd></div>
+                ))}
+                <dd><span className={`puce ${o.ok ? "puce-citron" : "puce-orange"}`}>{o.ok ? "atteint" : "à surveiller"}</span></dd>
+              </dl>
+            </div>
+          </Carte>
+        ))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <Carte index={3} className="carte xl:col-span-3">
+        <Carte index={7} className="carte xl:col-span-3">
           <EnTete titre="Étapes DVC" sousTitre="dvc.yaml · relancées par dvc repro quand une entrée change"
             droite={<span className="puce">{etapes.length} étapes</span>} />
           <ol className="grid gap-3">
@@ -88,7 +128,7 @@ export default function Pipeline() {
         </Carte>
 
         <div className="grid content-start gap-4 xl:col-span-2">
-          <Carte index={4} className="carte">
+          <Carte index={8} className="carte">
             <EnTete titre="Comparaison des modèles" sousTitre={`Règle : R² log ≥ ${q.r2_min}${q.battre_reference ? " et MAE < référence" : ""}`} />
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -116,7 +156,7 @@ export default function Pipeline() {
           </Carte>
 
           {budgets.length > 0 && (
-            <Carte index={5} className="carte">
+            <Carte index={9} className="carte">
               <EnTete titre={<span className="flex items-center gap-2"><Timer className="size-4" />Budget FLAML</span>}
                 sousTitre="MAE en DH selon le temps donné à l'AutoML" />
               <div className="h-44">

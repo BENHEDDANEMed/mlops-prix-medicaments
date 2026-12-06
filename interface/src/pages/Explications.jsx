@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { CircleCheck, CircleHelp, Sigma } from "lucide-react";
+import { ArrowRight, CircleCheck, CircleHelp } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Carte, DonneesAbsentes, EnTete } from "../composants/ui.jsx";
 import { useDonnees } from "../donnees.jsx";
@@ -78,6 +79,7 @@ function Importance({ titre, valeurs, couleur, index, aide }) {
 export default function Explications() {
   const { etat, tableau } = useDonnees();
   const [choix, setChoix] = useState("fil_rouge");
+  const [liste, setListe] = useState("tous");
   if (etat === "chargement") return <p className="text-sm text-gris">Chargement…</p>;
   const ex = tableau?.explications;
   if (!ex) return <DonneesAbsentes />;
@@ -96,31 +98,73 @@ export default function Explications() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Carte index={2} className="carte xl:col-span-2">
-          <EnTete titre={<span className="flex items-center gap-2"><Sigma className="size-4" />Pourquoi ce prix ?</span>}
-            sousTitre="Prix moyen + somme des effets SHAP = prix estimé par le modèle" />
-          <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="Médicament expliqué">
-            {cas.map((c) => (
-              <button key={c.id} onClick={() => setChoix(c.id)} aria-pressed={actif.id === c.id}
-                className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  actif.id === c.id ? "text-encre" : "bg-white/50 text-gris hover:bg-white/80"}`}>
-                {actif.id === c.id && <motion.span layoutId="cas-actif" className="absolute inset-0 rounded-full bg-citron" />}
-                <span className="relative">{c.nom}</span>
-              </button>
-            ))}
-          </div>
-          <motion.div key={actif.id} initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}>
-            <Cascade explication={actif.e} />
-            {actif.e.ppv_reel_dh !== undefined && (
-              <p className="mt-3 rounded-xl bg-[#fff0e2] px-3 py-2 text-xs text-[#a2470b]">
-                Prix réel {dh(actif.e.ppv_reel_dh, 0)}, soit × {nombre(actif.e.ppv_reel_dh / actif.e.prix_estime_dh, 1)} le prix estimé.
+        <Carte index={2} className="carte !p-0 xl:col-span-2">
+          <div className="grid md:grid-cols-[17rem_1fr]">
+            <div className="border-b border-encre/[0.07] p-4 md:border-r md:border-b-0">
+              <div className="mb-3 flex gap-4 border-b border-encre/10 text-xs font-semibold" role="tablist">
+                {[["tous", "Tous", cas.length], ["anormaux", "Prix anormaux", cas.length - 1]].map(([v, t, n]) => (
+                  <button key={v} role="tab" aria-selected={liste === v} onClick={() => setListe(v)}
+                    className={`relative pb-2 ${liste === v ? "text-encre" : "text-gris"}`}>
+                    {t} <span className="ml-0.5 rounded-full bg-encre/[0.07] px-1.5 text-[0.62rem]">{n}</span>
+                    {liste === v && <motion.span layoutId="onglet-cas" className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-encre" />}
+                  </button>
+                ))}
+              </div>
+              <ul className="grid gap-1.5">
+                {cas.filter((c) => liste === "tous" || c.id !== "fil_rouge").map((c) => {
+                  const ratio = c.e.ppv_reel_dh ? c.e.ppv_reel_dh / c.e.prix_estime_dh : null;
+                  return (
+                    <li key={c.id}>
+                      <button onClick={() => setChoix(c.id)} aria-pressed={actif.id === c.id}
+                        className={`relative flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                          actif.id === c.id ? "bg-white shadow-sm" : "hover:bg-white/50"}`}>
+                        {actif.id === c.id && <span className="absolute top-3 bottom-3 left-0 w-1 rounded-full bg-citron-fonce" />}
+                        <span className={`grid size-8 shrink-0 place-items-center rounded-lg text-[0.65rem] font-bold ${
+                          c.id === "fil_rouge" ? "bg-menthe text-[#3d5a00]" : "bg-[#fff0e2] text-[#a2470b]"}`}>{c.nom.slice(0, 2).toUpperCase()}</span>
+                        <span className="min-w-0 flex-1 leading-tight">
+                          <span className="block truncate text-[0.8rem] font-semibold">{c.nom}</span>
+                          <span className="block truncate text-[0.68rem] text-gris">estimé {dh(c.e.prix_estime_dh, 0)}{c.e.ppv_reel_dh ? ` · réel ${dh(c.e.ppv_reel_dh, 0)}` : ""}</span>
+                          <span className={`puce mt-1 !py-0 !text-[0.6rem] ${ratio ? "puce-orange" : "puce-citron"}`}>{ratio ? `× ${nombre(ratio, 1)}` : "fil rouge"}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="p-5">
+              <motion.div key={actif.id} initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className={`puce ${actif.e.ppv_reel_dh ? "puce-orange" : "puce-citron"}`}>{actif.e.ppv_reel_dh ? "Prix anormal" : "Fil rouge (ENF-02)"}</span>
+                    <h2 className="mt-2 text-xl font-semibold">{actif.nom}</h2>
+                    <p className="text-xs text-gris">Prix moyen + somme des effets SHAP = prix estimé par le modèle</p>
+                  </div>
+                  <Link to={actif.id === "fil_rouge" ? "/prediction" : "/anomalies"} className="bouton py-2 text-xs">
+                    {actif.id === "fil_rouge" ? "Ouvrir la prédiction" : "Voir les prix anormaux"} <ArrowRight className="size-3.5" />
+                  </Link>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {[["Prix moyen", dh(actif.e.prix_moyen_dh, 0)], ["Prix estimé", dh(actif.e.prix_estime_dh, 2)],
+                    ["Prix réel", actif.e.ppv_reel_dh ? dh(actif.e.ppv_reel_dh, 0) : "–"]].map(([k, v]) => (
+                    <div key={k} className="rounded-xl border border-white/80 bg-white/55 px-3 py-2">
+                      <p className="text-[0.66rem] text-gris">{k}</p><p className="text-sm font-semibold">{v}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4"><Cascade explication={actif.e} /></div>
+                {actif.e.ppv_reel_dh !== undefined && (
+                  <p className="mt-3 rounded-xl bg-[#fff0e2] px-3 py-2 text-xs text-[#a2470b]">
+                    Prix réel {dh(actif.e.ppv_reel_dh, 0)}, soit × {nombre(actif.e.ppv_reel_dh / actif.e.prix_estime_dh, 1)} le prix estimé.
+                  </p>
+                )}
+              </motion.div>
+              <p className="mt-3 flex gap-4 text-[0.7rem] text-gris">
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-[#9fdc1c]" />baisse le prix</span>
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-corail" />augmente le prix</span>
               </p>
-            )}
-          </motion.div>
-          <p className="mt-3 flex gap-4 text-[0.7rem] text-gris">
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-[#9fdc1c]" />baisse le prix</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-corail" />augmente le prix</span>
-          </p>
+            </div>
+          </div>
         </Carte>
 
         {lime && (

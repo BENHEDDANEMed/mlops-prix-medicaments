@@ -1,5 +1,6 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Database } from "lucide-react";
 
 const fr = (d) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -8,11 +9,11 @@ const fr = (d) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d, min
 export const entree = (index = 0) => ({
   initial: { opacity: 0, y: 16, scale: 0.985, filter: "blur(10px)" },
   animate: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } },
-  transition: { duration: 0.55, delay: 0.08 + index * 0.07, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.45, delay: 0.06 + index * 0.06, ease: [0.22, 1, 0.36, 1] },
 });
 
 /** Carte animee a l'apparition (decalage par index). */
-export function Carte({ className = "carte", index = 0, children, ...reste }) {
+export function Carte({ className = "carte", index = 0, survol = true, children, ...reste }) {
   const reduit = useReducedMotion();
   const e = entree(index);
   return (
@@ -21,7 +22,7 @@ export function Carte({ className = "carte", index = 0, children, ...reste }) {
       initial={reduit ? false : e.initial}
       animate={e.animate}
       transition={e.transition}
-      whileHover={reduit ? undefined : { y: -3 }}
+      whileHover={reduit || !survol ? undefined : { y: -3 }}
       {...reste}
     >
       {children}
@@ -140,4 +141,62 @@ export function Courbe({ valeurs, couleur = "#6f9a00", hauteur = 34, id }) {
         transition={{ delay: 0.3, duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />
     </svg>
   );
+}
+
+/** Indicateur en verre : icone, libelle, puce, grand chiffre, pied, courbe optionnelle (cartes « Analytics » de la video). */
+export function Kpi({ index, titre, icone: Icone, valeur, decimales, suffixe, prefixe, pied, puce, tonPuce = "citron", courbe, couleur, texte }) {
+  return (
+    <Carte index={index} className={`carte flex flex-col overflow-hidden ${courbe ? "!pb-0" : ""}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white shadow-sm"><Icone className="size-3.5" /></span>
+          <span className="truncate text-[0.8rem] font-medium text-gris">{titre}</span>
+        </span>
+        {puce && <span className={`puce puce-${tonPuce} shrink-0 !px-2 !py-0.5 !text-[0.66rem]`}>{puce}</span>}
+      </div>
+      <p className="mt-3 text-[2rem] leading-none font-semibold">
+        {prefixe}{texte ?? <ChiffreAnime valeur={valeur} decimales={decimales} suffixe={suffixe} />}
+      </p>
+      <p className="mt-1.5 truncate text-[0.72rem] text-gris">{pied}</p>
+      {courbe && <div className="-mx-5 mt-auto pt-3"><Courbe valeurs={courbe} couleur={couleur} id={`kpi-${titre}`} /></div>}
+    </Carte>
+  );
+}
+
+/** Jauge en anneau (cartes « Goals » de la video). part entre 0 et 1. */
+export function Anneau({ part, couleur = "#6f9a00", taille = 112, epaisseur = 10, children }) {
+  const reduit = useReducedMotion();
+  const r = (taille - epaisseur) / 2, c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(1, part ?? 0));
+  return (
+    <div className="relative shrink-0" style={{ width: taille, height: taille }}>
+      <svg viewBox={`0 0 ${taille} ${taille}`} className="-rotate-90" aria-hidden>
+        <circle cx={taille / 2} cy={taille / 2} r={r} fill="none" stroke="rgba(17,19,17,0.08)" strokeWidth={epaisseur} />
+        <motion.circle cx={taille / 2} cy={taille / 2} r={r} fill="none" stroke={couleur} strokeWidth={epaisseur}
+          strokeLinecap="round" strokeDasharray={c}
+          initial={{ strokeDashoffset: reduit ? c * (1 - p) : c }} animate={{ strokeDashoffset: c * (1 - p) }}
+          transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+/** Bouton d'action place a droite du titre de la page (« Export », « Publish all » de la video). */
+export function ActionEnTete({ children }) {
+  const [cible, setCible] = useState(null);
+  useEffect(() => { setCible(document.getElementById("action-page")); }, []);
+  return cible ? createPortal(children, cible) : null;
+}
+
+/** Telecharge des lignes en CSV (separateur ; pour Excel en francais). */
+export function telechargerCsv(nom, lignes) {
+  if (!lignes.length) return;
+  const cols = Object.keys(lignes[0]);
+  const cellule = (v) => (v === null || v === undefined ? "" : /[;"\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
+  const texte = [cols.join(";"), ...lignes.map((l) => cols.map((c) => cellule(l[c])).join(";"))].join("\n");
+  const url = URL.createObjectURL(new Blob(["﻿" + texte], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: nom });
+  a.click();
+  URL.revokeObjectURL(url);
 }

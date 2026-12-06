@@ -64,7 +64,7 @@ def statistiques(df: pd.DataFrame, min_forme: int = 90) -> dict:
     }
 
 
-def anomalies(limite: int = 300) -> dict | None:
+def anomalies(limite: int = 5000) -> dict | None:
     chemin = RAPPORTS / "prix_anormaux.csv"
     if not chemin.exists():
         return None
