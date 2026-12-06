@@ -3,14 +3,17 @@ import os
 import socket
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 
+from service.auth import exiger_compte
+from service.auth import router as router_comptes  # T18 : comptes de l'interface
 from service.choix_modele import (
     modele,  # vrai modele @production si exporte, sinon factice
 )
 
 app = FastAPI(title="API prix des medicaments", version="0.1")
+app.include_router(router_comptes)
 
 # Version de l'image, donnee au build (docker build --build-arg VERSION_API=2.0).
 # Le client Kubernetes (service/client.py) l'affiche pendant une mise a jour.
@@ -50,13 +53,13 @@ def health() -> dict:
             "version_api": VERSION_API, "pod": socket.gethostname()}
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(exiger_compte)])
 def predict(medicament: Medicament) -> dict:
     prix = modele.predire(normaliser(medicament))
     return {"prix_estime_dh": round(prix, 2), "version": modele.VERSION}
 
 
-@app.post("/explain")
+@app.post("/explain", dependencies=[Depends(exiger_compte)])
 def explain(medicament: Medicament) -> dict:
     resultat = modele.expliquer(normaliser(medicament))
     resultat["version"] = modele.VERSION
