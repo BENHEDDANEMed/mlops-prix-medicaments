@@ -1,12 +1,24 @@
 // Appels a l'API FastAPI (T17) via /api : l'adresse reelle vient de API_URL (Vite ou nginx).
 const BASE = "/api";
 
+// Jeton de session (repris du projet immobilier) : conserve dans localStorage, survit a F5.
+const CLE_JETON = "prixmed-jeton";
+export const lireJeton = () => localStorage.getItem(CLE_JETON);
+export const enregistrerJeton = (jeton) => localStorage.setItem(CLE_JETON, jeton);
+export const effacerJeton = () => localStorage.removeItem(CLE_JETON);
+// Appele sur 401 : le fournisseur d'authentification renvoie alors vers /connexion.
+let surSessionExpiree = () => {};
+export const quandSessionExpiree = (f) => { surSessionExpiree = f; };
+
 async function appeler(chemin, options = {}, delai = 8000) {
   const controle = new AbortController();
   const minuteur = setTimeout(() => controle.abort(), delai);
   try {
-    const reponse = await fetch(BASE + chemin, { ...options, signal: controle.signal });
+    const jeton = lireJeton();
+    const entetes = { ...(options.headers ?? {}), ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) };
+    const reponse = await fetch(BASE + chemin, { ...options, headers: entetes, signal: controle.signal });
     const json = await reponse.json().catch(() => null);
+    if (reponse.status === 401 && jeton) surSessionExpiree();
     if (!reponse.ok) {
       const detail = json?.detail;
       throw new Error(
@@ -32,6 +44,10 @@ const enJson = (corps) => ({
 export const sante = () => appeler("/health", {}, 4000);
 export const predire = (medicament) => appeler("/predict", enJson(medicament));
 export const expliquer = (medicament) => appeler("/explain", enJson(medicament));
+
+export const connexion = (email, mot_de_passe) => appeler("/auth/connexion", enJson({ email, mot_de_passe }));
+export const inscription = (nom, email, mot_de_passe) => appeler("/auth/inscription", enJson({ nom, email, mot_de_passe }));
+export const moi = () => appeler("/auth/moi", {}, 4000);
 
 // Corps attendu par l'API : les 7 variables du contrat (T3).
 export function versEntree(m) {
