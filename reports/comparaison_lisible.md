@@ -2,10 +2,10 @@
 
 | Modele | MAE (DH) | R2 | Lisibilite |
 |---|---|---|---|
-| Foret aleatoire | 238.01 | 0.184 | Faible : 300 arbres, besoin de SHAP |
+| Foret aleatoire | 192.46 | 0.466 | Faible : 300 arbres, besoin de SHAP |
 | Ridge (lineaire) | 215.35 | 0.327 | Forte : un coefficient par variable |
 
-Ecart de MAE (Ridge - foret) : -22.66 DH.
+Ecart de MAE (Ridge - foret) : +22.89 DH.
 
 ## Lecture des coefficients du Ridge
 Le modele apprend le log du prix : un coefficient c multiplie le prix par exp(c).

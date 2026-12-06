@@ -16,7 +16,6 @@ import argparse
 import json
 
 import joblib
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
@@ -68,6 +67,12 @@ class Explicateur:
         """Matrice (n medicaments x 7 variables) des contributions en DH."""
         return self._shap(self._coder(X), silent=True).values
 
+    def predire(self, medicament: dict) -> float:
+        """Prix estime en DH pour un medicament (dictionnaire au format de l'API)."""
+        x = pd.DataFrame([{v: medicament.get(v) for v in VARIABLES}])
+        x[NUMERIQUES] = x[NUMERIQUES].astype(float)
+        return float(self.modele.predict(x)[0])
+
     def expliquer(self, medicament: dict) -> dict:
         """Explication au format de la route /explain (meme format que service/modele_factice.py)."""
         x = pd.DataFrame([{v: medicament.get(v) for v in VARIABLES}])
@@ -98,6 +103,7 @@ def charger_modele_production():
 
 def importance_globale(explicateur: Explicateur, modele, X_test, y_test, dossier) -> dict:
     """EF-21 : SHAP global (moyenne des |contributions|) et importance par permutation."""
+    import matplotlib.pyplot as plt  # ici seulement : l'API n'a pas besoin de matplotlib
     p = PARAMS["explication"]
     graine = PARAMS["preparation"]["graine"]
     echantillon = X_test.sample(min(p["n_global"], len(X_test)), random_state=graine)

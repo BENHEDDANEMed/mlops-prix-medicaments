@@ -1,50 +1,11 @@
-"""Tests de T10 (verifier_qualite) et T16 (workflow Prefect)."""
-import json
-
+"""Tests de T16 : workflow Prefect de reentrainement (la porte qualite T10 est testee
+dans tests/test_verifier_qualite.py)."""
 import pytest
 
 BON = {"meilleur": "foret", "reference": {"mae": 220.0},
        "candidat": {"mae": 192.0, "r2": 0.47, "r2_log": 0.73, "mape": 52.0}}
 MAUVAIS = {"meilleur": "foret", "reference": {"mae": 220.0},
            "candidat": {"mae": 250.0, "r2": 0.1, "r2_log": 0.3, "mape": 80.0}}
-
-
-@pytest.fixture
-def rapports(tmp_path, monkeypatch):
-    import src.registre as r
-
-    monkeypatch.setattr(r, "RACINE", tmp_path)
-    (tmp_path / "reports").mkdir()
-
-    def ecrire(m):
-        (tmp_path / "reports" / "metrics.json").write_text(json.dumps(m), encoding="utf-8")
-    return ecrire
-
-
-def test_verifier_qualite_accepte(rapports, capsys):
-    from src.verifier_qualite import verifier
-
-    rapports(BON)
-    assert verifier()
-    assert "OK : modele accepte" in capsys.readouterr().out
-
-
-def test_verifier_qualite_refuse_sous_le_seuil(rapports, capsys):
-    from src.verifier_qualite import verifier
-
-    rapports(MAUVAIS)
-    assert not verifier()
-    assert "ECHEC" in capsys.readouterr().out
-
-
-def test_seuil_trop_strict_refuse_meme_un_bon_modele(rapports, monkeypatch):
-    """Demonstration EF-31 : avec un seuil trop strict, la CI devient rouge."""
-    from src.registre import PARAMS
-    from src.verifier_qualite import verifier
-
-    rapports(BON)
-    monkeypatch.setitem(PARAMS["qualite"], "r2_min", 0.99)
-    assert not verifier()
 
 
 def test_flow_valider_arrete_le_workflow():

@@ -47,3 +47,14 @@ def test_statut_invalide_refuse():
 
 def test_taux_hors_limites_refuse():
     assert client.post("/predict", json={**CORPS, "taux_remboursement": 150}).status_code == 422
+
+
+def test_dci_que_des_espaces_refusee():
+    r = client.post("/predict", json={**CORPS, "dci": "   "})
+    assert r.status_code == 422
+
+
+def test_health_donne_version_et_pod():
+    r = client.get("/health").json()
+    assert r["version_api"]
+    assert r["pod"]
