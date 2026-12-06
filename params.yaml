@@ -40,6 +40,7 @@ modeles:
     n_estimators: 300
     max_depth: null
     min_samples_leaf: 2
+    encodage: cible                # molecule -> log-prix moyen (vraies donnees : R2 0,18 -> 0,47)
   lineaire:
     alpha: 1.0                     # Ridge sur le log du prix
 

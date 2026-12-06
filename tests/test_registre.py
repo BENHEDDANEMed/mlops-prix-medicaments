@@ -72,3 +72,23 @@ def test_promotion_refusee_sous_le_seuil(projet, monkeypatch):
     monkeypatch.setitem(PARAMS["qualite"], "r2_min", 0.999)
     assert not promouvoir()
     assert version_alias(client(), "production") is None
+
+
+def test_evaluer_ignore_les_executions_sur_d_autres_donnees(projet, monkeypatch):
+    """Bug trouve sur les vraies donnees : une ancienne execution FLAML du jeu fictif
+    ne doit pas etre comparee (ni promue) avec des modeles entraines sur d'autres donnees."""
+    import mlflow
+
+    from src.entrainer import entrainer
+    from src.evaluer import evaluer
+    from src.registre import PARAMS
+
+    mlflow.set_tracking_uri(PARAMS["mlflow"]["tracking_uri"])
+    mlflow.set_experiment(PARAMS["mlflow"]["experience"])
+    with mlflow.start_run(run_name="flaml-10s"):  # ancienne execution, autres donnees, MAE imbattable
+        mlflow.set_tags({"modele": "flaml", "version_donnees": "autre"})
+        mlflow.log_metrics({"mae": 0.01, "rmse": 0.01, "r2": 0.999, "mape": 0.01})
+    entrainer(fictif=True)
+    rapport = evaluer()
+    assert "flaml-10s" not in rapport["modeles"]
+    assert rapport["meilleur"] in {"foret", "lineaire"}

@@ -35,7 +35,7 @@ def test_fictif_respecte_le_contrat(fictif):
 def test_metriques_cas_parfait():
     y = [10.0, 20.0, 40.0]
     m = calculer_metriques(y, y)
-    assert m == {"mae": 0.0, "rmse": 0.0, "r2": 1.0, "mape": 0.0}
+    assert m == {"mae": 0.0, "rmse": 0.0, "r2": 1.0, "mape": 0.0, "r2_log": 1.0}
 
 
 def test_metriques_cas_connu():
