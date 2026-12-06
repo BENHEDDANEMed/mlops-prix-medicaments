@@ -75,3 +75,10 @@ def test_entrainer_bout_en_bout(tmp_path, monkeypatch):
     assert res["foret"]["mae"] < res["reference"]["mae"]
     assert (tmp_path / "models" / "foret.joblib").exists()
     assert (tmp_path / "reports" / "entrainement.json").exists()
+
+
+def test_foret_encodage_cible_accepte_une_molecule_inconnue(decoupage):
+    (X, y), _ = decoupage
+    foret = construire_modeles()["foret"].fit(X, y)
+    inconnu = pd.DataFrame([{**ENTREE_API, "dci": "MOLECULE_JAMAIS_VUE"}])[VARIABLES]
+    assert foret.predict(inconnu)[0] > 0

@@ -32,14 +32,16 @@ def lire_metriques() -> dict:
 
 
 def respecte_qualite(candidat: dict, reference: dict) -> tuple[bool, list[str]]:
-    """Regle de qualite unique (EF-28) : R2 minimal et meilleure MAE que la reference.
+    """Regle de qualite unique (EF-28) : R2 minimal (sur la metrique de params.yaml, r2_log par
+    defaut) et meilleure MAE en DH que la reference.
 
     Renvoie (ok, raisons d'echec). Reutilisable par Prefect (T16) et la CI (T10).
     """
     q = PARAMS["qualite"]
+    metrique = q.get("metrique", "r2")
     raisons = []
-    if candidat["r2"] < q["r2_min"]:
-        raisons.append(f"R2 {candidat['r2']:.3f} < {q['r2_min']}")
+    if candidat[metrique] < q["r2_min"]:
+        raisons.append(f"{metrique} {candidat[metrique]:.3f} < {q['r2_min']}")
     if q["battre_reference"] and candidat["mae"] >= reference["mae"]:
         raisons.append(f"MAE {candidat['mae']:.2f} >= reference {reference['mae']:.2f}")
     return not raisons, raisons

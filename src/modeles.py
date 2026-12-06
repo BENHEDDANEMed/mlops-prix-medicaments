@@ -42,8 +42,10 @@ def construire_modeles(graine: int | None = None) -> dict:
     """Renvoie les trois modeles, reglages lus dans params.yaml."""
     graine = PARAMS["preparation"]["graine"] if graine is None else graine
     p = PARAMS["modeles"]
+    foret = {k: v for k, v in p["foret"].items() if k != "encodage"}
     return {
         "reference": ReferenceMediane(groupes=tuple(p["reference"]["groupes"])),
-        "foret": construire_pipeline(RandomForestRegressor(**p["foret"], random_state=graine, n_jobs=-1)),
+        "foret": construire_pipeline(RandomForestRegressor(**foret, random_state=graine, n_jobs=-1),
+                                     encodage=p["foret"].get("encodage", "onehot")),
         "lineaire": construire_pipeline(Ridge(**p["lineaire"])),
     }

@@ -20,7 +20,7 @@ from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, TargetEncoder
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -78,12 +78,17 @@ def en_texte(X):
     return X.where(X.notna(), "INCONNU").astype(str)
 
 
-def construire_preprocesseur() -> ColumnTransformer:
-    """Categorielles -> one-hot (molecule inconnue = vecteur nul, pas d'erreur).
+def construire_preprocesseur(encodage: str = "onehot") -> ColumnTransformer:
+    """Categorielles -> one-hot (lisible : une colonne par molecule) ou encodage par la cible
+    (« cible » : chaque molecule remplacee par son log-prix moyen, calcule en validation croisee
+    pour eviter la fuite ; bien meilleur pour les arbres avec ~1000 molecules).
+    Molecule inconnue : vecteur nul (one-hot) ou moyenne generale (cible), jamais d'erreur.
     Numeriques -> mediane si manquant, puis log1p (dosage et nb d'unites sont tres asymetriques)."""
+    encodeur = (TargetEncoder(random_state=PARAMS["preparation"]["graine"]) if encodage == "cible"
+                else OneHotEncoder(handle_unknown="ignore", sparse_output=False))
     categ = Pipeline([
         ("texte", FunctionTransformer(en_texte, feature_names_out="one-to-one")),
-        ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ("encodage", encodeur),
     ])
     num = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
@@ -100,9 +105,9 @@ def cible_en_log(regresseur) -> TransformedTargetRegressor:
     return TransformedTargetRegressor(regressor=regresseur, func=np.log, inverse_func=np.exp)
 
 
-def construire_pipeline(regresseur) -> TransformedTargetRegressor:
+def construire_pipeline(regresseur, encodage: str = "onehot") -> TransformedTargetRegressor:
     """Pipeline complet : pretraitement + modele, cible en log."""
-    return cible_en_log(Pipeline([("pre", construire_preprocesseur()), ("modele", regresseur)]))
+    return cible_en_log(Pipeline([("pre", construire_preprocesseur(encodage)), ("modele", regresseur)]))
 
 
 # --------------------------------------------------------------------------- metriques
@@ -115,6 +120,9 @@ def calculer_metriques(y_vrai, y_pred) -> dict[str, float]:
         "rmse": float(np.sqrt(mean_squared_error(y_vrai, y_pred))),
         "r2": float(r2_score(y_vrai, y_pred)),
         "mape": float(np.mean(np.abs((y_vrai - y_pred) / y_vrai)) * 100),
+        # R2 sur le log du prix : chaque medicament pese pareil. Le R2 en DH est domine par
+        # quelques medicaments tres chers (jusqu'a 38 480 DH) et sous-estime la qualite reelle.
+        "r2_log": float(r2_score(np.log(y_vrai), np.log(np.clip(y_pred, 1e-6, None)))),
     }
 
 
