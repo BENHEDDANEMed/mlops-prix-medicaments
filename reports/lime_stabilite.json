@@ -9,105 +9,105 @@
   "variables": {
     "dci": {
       "poids_lime_dh": [
-        -85.15,
-        -84.35,
-        -38.03,
-        -86.58,
-        -85.11
+        -650.44,
+        -709.55,
+        -545.07,
+        -762.52,
+        -791.15
       ],
-      "moyenne_dh": -75.84,
-      "ecart_type_dh": 18.92,
-      "effet_shap_dh": -104.77,
+      "moyenne_dh": -691.75,
+      "ecart_type_dh": 87.67,
+      "effet_shap_dh": -701.27,
       "stable": true
     },
     "forme": {
       "poids_lime_dh": [
-        -12.44,
-        -22.95,
-        -27.42,
-        -20.41,
-        -11.7
+        -170.1,
+        171.17,
+        -17.74,
+        351.61,
+        -8.16
       ],
-      "moyenne_dh": -18.98,
-      "ecart_type_dh": 6.08,
-      "effet_shap_dh": -66.53,
-      "stable": true
+      "moyenne_dh": 65.36,
+      "ecart_type_dh": 179.38,
+      "effet_shap_dh": 6.89,
+      "stable": false
     },
     "dosage_unite": {
       "poids_lime_dh": [
-        -22.39,
-        1.18,
-        -12.1,
-        -26.01,
-        -14.28
+        -51.87,
+        -30.7,
+        173.93,
+        95.3,
+        71.54
       ],
-      "moyenne_dh": -14.72,
-      "ecart_type_dh": 9.45,
-      "effet_shap_dh": -31.99,
+      "moyenne_dh": 51.64,
+      "ecart_type_dh": 83.37,
+      "effet_shap_dh": 12.92,
       "stable": false
     },
     "statut": {
       "poids_lime_dh": [
-        -47.44,
-        -66.34,
-        -58.69,
-        -57.52,
-        -48.58
+        -100.1,
+        -276.99,
+        -166.19,
+        -285.87,
+        -324.91
       ],
-      "moyenne_dh": -55.71,
-      "ecart_type_dh": 6.99,
-      "effet_shap_dh": -72.24,
+      "moyenne_dh": -230.81,
+      "ecart_type_dh": 84.0,
+      "effet_shap_dh": -88.0,
       "stable": true
     },
     "dosage_valeur": {
       "poids_lime_dh": [
-        32.36,
-        44.38,
-        35.3,
-        24.45,
-        20.52
+        175.09,
+        348.13,
+        -53.1,
+        271.26,
+        186.18
       ],
-      "moyenne_dh": 31.4,
-      "ecart_type_dh": 8.38,
-      "effet_shap_dh": -3.02,
+      "moyenne_dh": 185.51,
+      "ecart_type_dh": 134.79,
+      "effet_shap_dh": 23.07,
       "stable": false
     },
     "nb_unites": {
       "poids_lime_dh": [
-        -28.86,
-        -46.78,
-        -41.7,
-        -33.01,
-        -35.46
+        -39.98,
+        -107.4,
+        18.89,
+        -52.95,
+        113.9
       ],
-      "moyenne_dh": -37.16,
-      "ecart_type_dh": 6.36,
-      "effet_shap_dh": -68.6,
-      "stable": true
+      "moyenne_dh": -13.51,
+      "ecart_type_dh": 75.31,
+      "effet_shap_dh": -86.33,
+      "stable": false
     },
     "taux_remboursement": {
       "poids_lime_dh": [
-        26.73,
-        46.55,
-        41.93,
-        25.61,
-        37.62
+        -104.57,
+        59.38,
+        171.86,
+        11.23,
+        212.38
       ],
-      "moyenne_dh": 35.69,
-      "ecart_type_dh": 8.28,
-      "effet_shap_dh": -1.2,
+      "moyenne_dh": 70.06,
+      "ecart_type_dh": 113.74,
+      "effet_shap_dh": 0.98,
       "stable": false
     }
   },
   "stables": [
     "dci",
-    "forme",
-    "nb_unites",
     "statut"
   ],
   "instables": [
     "dosage_unite",
     "dosage_valeur",
+    "forme",
+    "nb_unites",
     "taux_remboursement"
   ]
 }

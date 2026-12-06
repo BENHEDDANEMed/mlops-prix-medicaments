@@ -2,278 +2,278 @@
   "modele": "foret.joblib",
   "importance": {
     "shap_moyen_abs_dh": {
-      "dci": 35.85,
-      "forme": 106.48,
-      "dosage_unite": 42.89,
-      "statut": 60.59,
-      "dosage_valeur": 58.7,
-      "nb_unites": 62.4,
-      "taux_remboursement": 12.01
+      "dci": 725.9,
+      "forme": 29.3,
+      "dosage_unite": 18.41,
+      "statut": 69.28,
+      "dosage_valeur": 68.1,
+      "nb_unites": 58.5,
+      "taux_remboursement": 3.3
     },
     "permutation_hausse_mae_dh": {
-      "dci": 25.16,
-      "forme": 70.28,
-      "dosage_unite": 25.97,
-      "statut": 19.5,
-      "dosage_valeur": 24.43,
-      "nb_unites": 39.77,
-      "taux_remboursement": 4.92
+      "dci": 187.41,
+      "forme": 29.32,
+      "dosage_unite": 4.22,
+      "statut": 3.65,
+      "dosage_valeur": 10.22,
+      "nb_unites": 14.89,
+      "taux_remboursement": 0.72
     }
   },
   "fil_rouge": {
-    "prix_estime_dh": 12.09,
-    "prix_moyen_dh": 360.43,
+    "prix_estime_dh": 12.9,
+    "prix_moyen_dh": 844.66,
     "contributions": [
       {
         "variable": "dci",
         "valeur": "PARACETAMOL",
-        "effet_dh": -104.77
+        "effet_dh": -701.27
       },
       {
         "variable": "statut",
         "valeur": "G",
-        "effet_dh": -72.24
+        "effet_dh": -88.0
       },
       {
         "variable": "nb_unites",
         "valeur": 16.0,
-        "effet_dh": -68.6
-      },
-      {
-        "variable": "forme",
-        "valeur": "COMPRIME",
-        "effet_dh": -66.53
-      },
-      {
-        "variable": "dosage_unite",
-        "valeur": "MG",
-        "effet_dh": -31.99
+        "effet_dh": -86.33
       },
       {
         "variable": "dosage_valeur",
         "valeur": 500.0,
-        "effet_dh": -3.02
+        "effet_dh": 23.07
+      },
+      {
+        "variable": "dosage_unite",
+        "valeur": "MG",
+        "effet_dh": 12.92
+      },
+      {
+        "variable": "forme",
+        "valeur": "COMPRIME",
+        "effet_dh": 6.89
       },
       {
         "variable": "taux_remboursement",
         "valeur": 70.0,
-        "effet_dh": -1.2
+        "effet_dh": 0.98
       }
     ]
   },
   "prix_anormaux": [
     {
-      "nom": "ZOFRAN",
-      "ppv_reel_dh": 1404.6,
-      "prix_estime_dh": 119.52,
-      "prix_moyen_dh": 360.43,
-      "contributions": [
-        {
-          "variable": "forme",
-          "valeur": "SOLUTION INJECTABLE",
-          "effet_dh": -68.42
-        },
-        {
-          "variable": "dosage_valeur",
-          "valeur": null,
-          "effet_dh": -62.47
-        },
-        {
-          "variable": "dosage_unite",
-          "valeur": "MG",
-          "effet_dh": -53.49
-        },
-        {
-          "variable": "statut",
-          "valeur": "P",
-          "effet_dh": -46.41
-        },
-        {
-          "variable": "nb_unites",
-          "valeur": 5.0,
-          "effet_dh": -43.11
-        },
-        {
-          "variable": "dci",
-          "valeur": "ONDANSETRON",
-          "effet_dh": 40.31
-        },
-        {
-          "variable": "taux_remboursement",
-          "valeur": null,
-          "effet_dh": -7.31
-        }
-      ]
-    },
-    {
       "nom": "GLIVEC",
       "ppv_reel_dh": 20399.0,
-      "prix_estime_dh": 2702.22,
-      "prix_moyen_dh": 360.43,
+      "prix_estime_dh": 11498.5,
+      "prix_moyen_dh": 844.66,
       "contributions": [
-        {
-          "variable": "forme",
-          "valeur": "GELULE",
-          "effet_dh": 795.62
-        },
-        {
-          "variable": "nb_unites",
-          "valeur": 120.0,
-          "effet_dh": 791.06
-        },
         {
           "variable": "dci",
           "valeur": "IMATINIB",
-          "effet_dh": 311.17
+          "effet_dh": 9579.11
         },
         {
           "variable": "statut",
           "valeur": "P",
-          "effet_dh": 206.99
-        },
-        {
-          "variable": "dosage_unite",
-          "valeur": "MG",
-          "effet_dh": 126.81
-        },
-        {
-          "variable": "taux_remboursement",
-          "valeur": null,
-          "effet_dh": 74.87
+          "effet_dh": 917.79
         },
         {
           "variable": "dosage_valeur",
           "valeur": null,
-          "effet_dh": 35.26
-        }
-      ]
-    },
-    {
-      "nom": "IMATINIB COOPER",
-      "ppv_reel_dh": 3800.0,
-      "prix_estime_dh": 1457.97,
-      "prix_moyen_dh": 360.43,
-      "contributions": [
+          "effet_dh": -178.52
+        },
         {
           "variable": "nb_unites",
           "valeur": 120.0,
-          "effet_dh": 420.35
-        },
-        {
-          "variable": "dci",
-          "valeur": "IMATINIB",
-          "effet_dh": 386.29
+          "effet_dh": 121.29
         },
         {
           "variable": "forme",
           "valeur": "GELULE",
-          "effet_dh": 367.29
-        },
-        {
-          "variable": "statut",
-          "valeur": "G",
-          "effet_dh": -235.12
-        },
-        {
-          "variable": "taux_remboursement",
-          "valeur": null,
-          "effet_dh": 99.17
+          "effet_dh": 102.2
         },
         {
           "variable": "dosage_unite",
           "valeur": "MG",
-          "effet_dh": 51.71
-        },
-        {
-          "variable": "dosage_valeur",
-          "valeur": null,
-          "effet_dh": 7.85
-        }
-      ]
-    },
-    {
-      "nom": "IMATEC",
-      "ppv_reel_dh": 3800.0,
-      "prix_estime_dh": 1457.97,
-      "prix_moyen_dh": 360.43,
-      "contributions": [
-        {
-          "variable": "nb_unites",
-          "valeur": 120.0,
-          "effet_dh": 420.35
-        },
-        {
-          "variable": "dci",
-          "valeur": "IMATINIB",
-          "effet_dh": 386.29
-        },
-        {
-          "variable": "forme",
-          "valeur": "GELULE",
-          "effet_dh": 367.29
-        },
-        {
-          "variable": "statut",
-          "valeur": "G",
-          "effet_dh": -235.12
+          "effet_dh": 90.42
         },
         {
           "variable": "taux_remboursement",
           "valeur": null,
-          "effet_dh": 99.17
-        },
-        {
-          "variable": "dosage_unite",
-          "valeur": "MG",
-          "effet_dh": 51.71
-        },
-        {
-          "variable": "dosage_valeur",
-          "valeur": null,
-          "effet_dh": 7.85
+          "effet_dh": 21.55
         }
       ]
     },
     {
       "nom": "ZOFRAN",
       "ppv_reel_dh": 1600.5,
-      "prix_estime_dh": 368.47,
-      "prix_moyen_dh": 360.43,
+      "prix_estime_dh": 293.47,
+      "prix_moyen_dh": 844.66,
       "contributions": [
         {
-          "variable": "forme",
-          "valeur": "COMPRIME PELLICULE",
-          "effet_dh": 90.25
+          "variable": "dci",
+          "valeur": "ONDANSETRON",
+          "effet_dh": -472.63
         },
         {
           "variable": "nb_unites",
           "valeur": 10.0,
-          "effet_dh": -77.35
+          "effet_dh": -100.51
         },
         {
           "variable": "dosage_valeur",
           "valeur": null,
-          "effet_dh": -70.15
-        },
-        {
-          "variable": "dci",
-          "valeur": "ONDANSETRON",
-          "effet_dh": 65.89
+          "effet_dh": -44.94
         },
         {
           "variable": "statut",
           "valeur": "P",
-          "effet_dh": 29.47
+          "effet_dh": 26.61
+        },
+        {
+          "variable": "forme",
+          "valeur": "COMPRIME PELLICULE",
+          "effet_dh": 24.48
         },
         {
           "variable": "dosage_unite",
           "valeur": "MG",
-          "effet_dh": -25.74
+          "effet_dh": 14.62
         },
         {
           "variable": "taux_remboursement",
           "valeur": null,
-          "effet_dh": -4.32
+          "effet_dh": 1.18
+        }
+      ]
+    },
+    {
+      "nom": "IMATINIB COOPER",
+      "ppv_reel_dh": 3800.0,
+      "prix_estime_dh": 7948.57,
+      "prix_moyen_dh": 844.66,
+      "contributions": [
+        {
+          "variable": "dci",
+          "valeur": "IMATINIB",
+          "effet_dh": 8091.67
+        },
+        {
+          "variable": "statut",
+          "valeur": "G",
+          "effet_dh": -801.86
+        },
+        {
+          "variable": "dosage_valeur",
+          "valeur": null,
+          "effet_dh": -159.87
+        },
+        {
+          "variable": "nb_unites",
+          "valeur": 120.0,
+          "effet_dh": -141.22
+        },
+        {
+          "variable": "dosage_unite",
+          "valeur": "MG",
+          "effet_dh": 70.98
+        },
+        {
+          "variable": "forme",
+          "valeur": "GELULE",
+          "effet_dh": 35.46
+        },
+        {
+          "variable": "taux_remboursement",
+          "valeur": null,
+          "effet_dh": 8.76
+        }
+      ]
+    },
+    {
+      "nom": "IMATEC",
+      "ppv_reel_dh": 3800.0,
+      "prix_estime_dh": 7948.57,
+      "prix_moyen_dh": 844.66,
+      "contributions": [
+        {
+          "variable": "dci",
+          "valeur": "IMATINIB",
+          "effet_dh": 8091.67
+        },
+        {
+          "variable": "statut",
+          "valeur": "G",
+          "effet_dh": -801.86
+        },
+        {
+          "variable": "dosage_valeur",
+          "valeur": null,
+          "effet_dh": -159.87
+        },
+        {
+          "variable": "nb_unites",
+          "valeur": 120.0,
+          "effet_dh": -141.22
+        },
+        {
+          "variable": "dosage_unite",
+          "valeur": "MG",
+          "effet_dh": 70.98
+        },
+        {
+          "variable": "forme",
+          "valeur": "GELULE",
+          "effet_dh": 35.46
+        },
+        {
+          "variable": "taux_remboursement",
+          "valeur": null,
+          "effet_dh": 8.76
+        }
+      ]
+    },
+    {
+      "nom": "ZOFRAN",
+      "ppv_reel_dh": 1404.6,
+      "prix_estime_dh": 363.8,
+      "prix_moyen_dh": 844.66,
+      "contributions": [
+        {
+          "variable": "dci",
+          "valeur": "ONDANSETRON",
+          "effet_dh": -481.64
+        },
+        {
+          "variable": "dosage_valeur",
+          "valeur": null,
+          "effet_dh": -43.02
+        },
+        {
+          "variable": "nb_unites",
+          "valeur": 5.0,
+          "effet_dh": -42.94
+        },
+        {
+          "variable": "forme",
+          "valeur": "SOLUTION INJECTABLE",
+          "effet_dh": 34.34
+        },
+        {
+          "variable": "statut",
+          "valeur": "P",
+          "effet_dh": 31.61
+        },
+        {
+          "variable": "dosage_unite",
+          "valeur": "MG",
+          "effet_dh": 16.72
+        },
+        {
+          "variable": "taux_remboursement",
+          "valeur": null,
+          "effet_dh": 4.06
         }
       ]
     }
