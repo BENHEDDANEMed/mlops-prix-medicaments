@@ -23,6 +23,3 @@ mlflow.db
 Thumbs.db
 # Modele exporte pour l'API (T21), regenere par python -m src.exporter_modele
 service/modele_prod/
-
-# Comptes de l'interface (T18) : base SQLite et cle JWT locales
-/comptes/

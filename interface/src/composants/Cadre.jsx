@@ -1,11 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  BarChart3, Bell, Home, Lightbulb, LogOut, Plus, Search, Settings, TrendingUp, TriangleAlert, Workflow,
+  BarChart3, Bell, Home, Lightbulb, Plus, Search, Settings, TrendingUp, TriangleAlert, Workflow,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { sante } from "../api.js";
-import { initiales, useAuth } from "../auth.jsx";
 import { useDonnees } from "../donnees.jsx";
 import { dh, nombre } from "../format.js";
 import { ChiffreAnime } from "./ui.jsx";
@@ -192,27 +191,6 @@ function Recherche() {
   );
 }
 
-/** Utilisateur connecte (compte de l'interface) et deconnexion. */
-function Profil() {
-  const { utilisateur, deconnexion } = useAuth();
-  const navigate = useNavigate();
-  if (!utilisateur) return null;
-  return (
-    <div className="ml-2 flex items-center gap-2.5">
-      <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-[#ffd29c] to-[#ff9150] text-xs font-bold text-encre"
-        aria-hidden>{initiales(utilisateur.nom)}</span>
-      <div className="hidden max-w-40 leading-tight xl:block">
-        <p className="truncate text-sm font-semibold text-white">{utilisateur.nom}</p>
-        <p className="truncate text-[0.68rem] text-white/45">{utilisateur.email}</p>
-      </div>
-      <button type="button" className="rond" aria-label="Se déconnecter" title="Se déconnecter"
-        onClick={() => { deconnexion(); navigate("/connexion", { replace: true }); }}>
-        <LogOut className="size-4" />
-      </button>
-    </div>
-  );
-}
-
 function BarreHaut() {
   return (
     <header className="flex items-center gap-3 py-4">
@@ -227,7 +205,13 @@ function BarreHaut() {
         </NavLink>
         <NavLink to="/prediction" className="grid size-10 place-items-center rounded-full bg-citron text-encre shadow-[0_8px_20px_-8px_rgba(198,244,50,.6)] transition-transform hover:-translate-y-0.5"
           aria-label="Nouvelle prédiction"><Plus className="size-4" /></NavLink>
-        <Profil />
+        <div className="ml-2 flex items-center gap-2.5">
+          <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-[#ffd29c] to-[#ff9150] text-xs font-bold text-encre">ZB</span>
+          <div className="hidden leading-tight xl:block">
+            <p className="text-sm font-semibold text-white">Zineb Baqloul</p>
+            <p className="text-[0.68rem] text-white/45">Équipe MLOps</p>
+          </div>
+        </div>
       </div>
     </header>
   );
@@ -249,8 +233,6 @@ function EnTetePage() {
   const date = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const page = PAGES[pathname];
   const salut = new Date().getHours() < 18 ? "Bonjour" : "Bonsoir";
-  const { utilisateur } = useAuth();
-  const prenom = utilisateur?.nom?.trim().split(/\s+/)[0];
   const r = tableau?.statistiques?.resume;
   return (
     <motion.div key={pathname} initial={{ opacity: 0, y: 8, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
@@ -259,12 +241,9 @@ function EnTetePage() {
         {page ? <span>Accueil <span className="mx-1 text-gris/50">/</span> {page[0]}</span> : <span className="capitalize">{date}</span>}
         <EtatApi />
       </div>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[2.2rem] leading-tight font-semibold tracking-tight">
-          {page ? page[1] : <>{salut}{prenom && <>, <span className="text-citron-fonce">{prenom}</span></>}</>}
-        </h1>
-        <div id="action-page" className="flex items-center gap-2" />
-      </div>
+      <h1 className="mt-2 text-[2.2rem] leading-tight font-semibold tracking-tight">
+        {page ? page[1] : <>{salut}, <span className="text-citron-fonce">Zineb</span></>}
+      </h1>
       <p className="mt-1 text-sm text-gris">
         {page ? page[2] : r ? (
           <><b className="font-semibold text-citron-fonce">{nombre(tableau.anomalies?.total)} prix anormaux</b> à vérifier,{" "}

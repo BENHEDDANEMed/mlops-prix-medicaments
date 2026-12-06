@@ -53,20 +53,3 @@ describe("Ecarts, statuts et objectifs", async () => {
     expect(o.map((x) => x.ok)).toEqual([true, true, false]);
   });
 });
-
-describe("comptes de l'interface", () => {
-  it("valide l'inscription avec les memes regles que l'API", async () => {
-    const { verifierInscription } = await import("./Comptes.jsx");
-    expect(verifierInscription({ nom: "Zineb", email: "z@demo.ma", motDePasse: "12345678" })).toEqual({});
-    const e = verifierInscription({ nom: "Z", email: "pas-un-email", motDePasse: "court" });
-    expect(Object.keys(e).sort()).toEqual(["email", "motDePasse", "nom"]);
-    expect(verifierInscription({ nom: "Zineb", email: "z@demo.ma", motDePasse: "é".repeat(40) }).motDePasse).toMatch(/72/);
-  });
-
-  it("calcule les initiales de l'avatar", async () => {
-    const { initiales } = await import("../auth.jsx");
-    expect(initiales("Zineb Baqloul")).toBe("ZB");
-    expect(initiales("  yassir  ")).toBe("Y");
-    expect(initiales("")).toBe("?");
-  });
-});
