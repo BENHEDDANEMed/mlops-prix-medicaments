@@ -21,3 +21,5 @@ mlflow.db
 .env
 .DS_Store
 Thumbs.db
+# Modele exporte pour l'API (T21), regenere par python -m src.exporter_modele
+service/modele_prod/

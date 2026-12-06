@@ -16,10 +16,6 @@ import json
 import time
 
 import joblib
-import matplotlib.pyplot as plt
-import mlflow
-from flaml import AutoML
-from mlflow.models import infer_signature
 from sklearn.base import BaseEstimator, RegressorMixin
 
 from src.commun import (
@@ -29,7 +25,6 @@ from src.commun import (
     construire_pipeline,
     separer_X_y,
 )
-from src.entrainer import charger_donnees
 
 
 class RegresseurFLAML(BaseEstimator, RegressorMixin):
@@ -45,6 +40,10 @@ class RegresseurFLAML(BaseEstimator, RegressorMixin):
         self.graine = graine
 
     def fit(self, X, y):
+        from flaml import (
+            AutoML,  # imports paresseux : l'API charge ce modele sans mlflow
+        )
+
         self.automl_ = AutoML()
         self.automl_.fit(
             X_train=X, y_train=y, task="regression",
@@ -60,6 +59,11 @@ class RegresseurFLAML(BaseEstimator, RegressorMixin):
 
 
 def etudier_budgets(budgets: list[int], fictif: bool = False) -> list[dict]:
+    import mlflow
+    from mlflow.models import infer_signature
+
+    from src.entrainer import charger_donnees
+
     train, test, version = charger_donnees(fictif)
     X_tr, y_tr = separer_X_y(train)
     X_te, y_te = separer_X_y(test)
@@ -106,6 +110,8 @@ def etudier_budgets(budgets: list[int], fictif: bool = False) -> list[dict]:
 
 def tracer_courbe(resultats: list[dict], chemin) -> None:
     """Courbe MAE en fonction du budget, avec la foret de T7 en pointille si disponible."""
+    import matplotlib.pyplot as plt
+
     budgets = [r["budget_s"] for r in resultats]
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(budgets, [r["mae"] for r in resultats], marker="o", label="FLAML")
