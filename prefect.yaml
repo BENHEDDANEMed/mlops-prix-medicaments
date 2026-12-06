@@ -6,8 +6,10 @@ name: mlops-prix-medicaments
 prefect-version: 3.0.0
 
 pull:
+  # Dossier du depot sur le poste qui deploie (comme au TP6). $PWD n'existe pas sous
+  # PowerShell : on part de USERPROFILE. Adapter cette ligne si le depot est ailleurs.
   - prefect.deployments.steps.set_working_directory:
-      directory: "{{ $PWD }}"     # le code est sur le poste, pas recupere depuis Git
+      directory: "{{ $USERPROFILE }}\\Documents\\mlops-prix-medicaments"
 
 deployments:
   - name: hebdomadaire

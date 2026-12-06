@@ -11,6 +11,7 @@ Usage : python flows/flow_reentrainement.py            (execution directe)
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -78,6 +79,9 @@ def notifier(m: dict, version: str) -> None:
 
 @flow(name="reentrainement-prix-medicaments", log_prints=True)
 def reentrainement(budget_flaml: int | None = None) -> str:
+    # Le worker peut lancer le flow depuis un autre dossier : MLflow (sqlite:///mlflow.db),
+    # params.yaml et reports/ sont des chemins relatifs a la racine du depot.
+    os.chdir(RACINE)
     rejouer(budget_flaml)
     m = lire_metriques()
     valider(m)  # leve une erreur -> promouvoir et notifier ne s'executent pas
