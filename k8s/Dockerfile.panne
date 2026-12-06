@@ -1,0 +1,7 @@
+# Version 2.1 VOLONTAIREMENT EN PANNE, pour la demo du retour arriere (T20).
+# Elle reprend l'image 2.0 mais lance un module qui n'existe pas :
+# le pod plante au demarrage (CrashLoopBackOff) et ne devient jamais pret.
+#   docker build -f k8s/Dockerfile.panne -t prix-api:2.1 k8s
+FROM prix-api:2.0
+ENV VERSION_API=2.1
+CMD ["uvicorn", "service.introuvable:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -11,5 +11,10 @@ RUN pip install --no-cache-dir -r requirements-service.txt
 # 2. Code ensuite : modifier main.py ne reinstalle pas les dependances
 COPY service/ service/
 
+# 3. Version de l'image, lue par /health (T20) :
+#    docker build --build-arg VERSION_API=2.0 -t prix-api:2.0 .
+ARG VERSION_API=dev
+ENV VERSION_API=${VERSION_API}
+
 EXPOSE 8000
 CMD ["uvicorn", "service.main:app", "--host", "0.0.0.0", "--port", "8000"]
